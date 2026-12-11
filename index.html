@@ -1,0 +1,2818 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Discover 200 recipes across ten workshops. Build stations and carry unlocked tools and ingredients to new maps.">
+<title>Kilnworks · Workshop Campaign</title>
+<style>
+:root{color-scheme:dark;--page:#101414;--panel:#171d1d;--canvas:#141a19;--line:#2b3734;--ink:#eaf0ea;--dim:#9aa9a2;--mint:#b9f4cb;--gold:#ffc58c;font:16px/1.45 system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);min-width:300px}button{font:inherit;cursor:pointer;color:inherit}button:focus-visible{outline:2px solid var(--mint);outline-offset:4px}button:disabled{opacity:.38;cursor:default}
+.shell{max-width:1680px;margin:auto;padding:22px 34px 16px}.top{display:flex;align-items:center;justify-content:space-between;padding:0 0 21px;border-bottom:1px solid var(--line)}.brand{display:flex;gap:10px;align-items:center;font-size:21px;font-weight:750;letter-spacing:-.05em}.mark{display:grid;place-items:center;width:34px;height:34px;background:var(--mint);color:#18281e;border-radius:9px;font-size:21px}.subtle,.small-button{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 12px;color:var(--dim);font-size:14px}.subtle:hover,.small-button:hover{border-color:#749787;color:var(--ink)}
+.intro{display:flex;align-items:end;justify-content:space-between;gap:14px;padding:23px 0 19px}.eyebrow{color:var(--mint);font:700 .72rem/1.2 ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase}h1{font-size:clamp(2.2rem,5vw,3.75rem);margin:5px 0 0;letter-spacing:-.075em;line-height:1.04}.intro p{margin:0 0 3px;color:var(--dim);font-size:15px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 278px;gap:14px}.board,.sidebar{border:1px solid var(--line);border-radius:15px;background:var(--panel);overflow:hidden}.board{min-width:0;display:flex;flex-direction:column}.board-head{min-height:50px;display:flex;align-items:center;justify-content:space-between;padding:8px 14px;gap:10px}.board-head strong{font-size:14px}.counts{color:var(--dim);font:12px ui-monospace,monospace;white-space:nowrap}.counts span{color:var(--mint)}
+.viewport{position:relative;overflow:hidden;isolation:isolate;height:clamp(390px,59vh,740px);border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:radial-gradient(circle at 52% 45%,#1c2923 0,var(--canvas) 68%);cursor:grab;touch-action:none;user-select:none;outline:none}.viewport.panning{cursor:grabbing}.grid{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(#607c6a62 1px,transparent 1px)}.plane{width:1px;height:1px;position:absolute;top:0;left:0;transform-origin:0 0}.wires{position:absolute;overflow:visible;pointer-events:none}.wire{fill:none;stroke-width:2;opacity:.86}.wire.rigid{stroke:#a3dcab;stroke-width:2.6}.wire.active{stroke:#72ab8f;stroke-dasharray:5 5}
+.node{position:absolute;width:124px;height:112px;border:1px solid #43554d;border-radius:13px;background:#222c29;color:var(--ink);box-shadow:0 6px 16px #080b09a3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 4px;touch-action:none;cursor:grab;transform:translate(-50%,-50%);z-index:1}.node:hover,.node.selected{border-color:var(--mint)}.node.selected{box-shadow:0 0 0 3px #b9f4cb33,0 4px 18px #070b09b8}.node.dragging{z-index:4;cursor:grabbing}.node.target{border-color:var(--gold);box-shadow:0 0 0 5px #ffc58c38;z-index:3}.node.locked{border-color:#648573;background:#23332a;cursor:pointer}.node.tool{border-color:#9b7859;background:#362b24}.node.new{animation:arrive .32s ease-out}@keyframes arrive{from{opacity:0;transform:translate(-50%,-50%) scale(.7)}}
+.icon{display:grid;place-items:center;width:35px;height:34px;border-radius:8px;background:var(--tile,#394c41);color:var(--symbol,#d8f4dd);font:700 23px/1 system-ui,sans-serif}.node-name{font-weight:650;font-size:14px;white-space:nowrap}.remaining{border:1px solid #4f6658;border-radius:20px;padding:1px 7px;min-width:24px;background:#19221e;color:var(--mint);font:700 12px/1.35 ui-monospace,monospace}.locked .remaining{color:#d2dfd4}
+.map-controls{position:absolute;z-index:6;bottom:12px;right:12px;display:flex;background:#171e1c;border:1px solid #43554d;border-radius:9px;align-items:center;box-shadow:0 4px 14px #080b09a3}.map-controls button{background:none;border:0;padding:6px 11px;font-size:17px}.map-controls button:hover{background:#293a31}.map-controls button:last-child{font-size:12px;border-left:1px solid #43554d}.zoom{color:var(--dim);font:12px ui-monospace,monospace;min-width:46px;text-align:center}
+.board-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;min-height:54px}.status{color:var(--dim);font-size:14px;margin:0}.status[data-tone=good]{color:var(--mint)}.status[data-tone=warn]{color:var(--gold)}
+.sidebar{padding:17px;display:flex;flex-direction:column;gap:17px}.sidebar h2{margin:0 0 9px;font-size:15px;letter-spacing:-.01em}.goal{padding:14px;border:1px solid #59483a;border-radius:11px;background:#2c251f}.goal .eyebrow{color:var(--gold)}.goal-row{display:flex;gap:10px;align-items:center;margin:11px 0 0}.goal-row strong{font-size:20px}.goal p,.tool-note,.empty{margin:7px 0 0;color:var(--dim);font-size:14px}.goal.completed{background:#22352a;border-color:#688e75}.goal.completed .eyebrow{color:var(--mint)}.section{border-top:1px solid var(--line);padding-top:13px}.section ol{list-style:none;padding:0;margin:0;max-height:185px;overflow:auto}.section li{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:14px}.section li:first-child{margin-top:0}.entry{flex:1;min-width:0}.entry small{display:block;color:var(--dim);font-size:12px}.section .icon{width:28px;height:28px;font-size:17px;flex-shrink:0}.legend{margin-top:auto;display:flex;flex-wrap:wrap;gap:7px 12px;color:var(--dim);font-size:12px}.legend span{display:flex;align-items:center;gap:5px}.legend i{display:inline-block;width:13px;border-top:2px dashed #72ab8f}.legend span:last-child i{border-top:2px solid var(--mint)}
+@media(max-width:815px){.shell{padding:15px 16px}.intro{align-items:start;flex-direction:column;gap:6px}.layout{grid-template-columns:1fr}.sidebar{display:grid;grid-template-columns:1fr 1fr}.goal,.legend{grid-column:1/-1}.viewport{height:clamp(390px,60dvh,620px)}}
+@media(max-width:430px){.shell{padding:12px 10px}.board-head,.board-foot{padding-inline:10px}.sidebar{padding:12px;gap:12px}.board-foot .small-button{white-space:nowrap}.intro p{font-size:14px}.counts{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.node.new{animation:none}}
+
+.top-actions,.chapter-controls{display:flex;flex-wrap:wrap;align-items:center;gap:7px}.chapter-controls{justify-content:space-between;padding:12px 0 0}.chapter-controls select{color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px;max-width:100%;font:inherit}.chapter-controls label{display:flex;gap:8px;align-items:center;color:var(--dim);font-size:14px}.node{width:136px}.node-name{white-space:normal;text-wrap:balance;line-height:1.1}.node.ingredient{background:#23332a}.node.tool.locked{background:#362b24}.section li .small-button{padding:4px 7px;text-align:left}.chapter-total{font:13px ui-monospace,monospace;color:var(--mint)}.goal .small-button{margin-top:9px;color:var(--ink)}.missing-list{display:flex;flex-direction:column;gap:5px}.missing-list button{font-size:13px}.guide{background:var(--page);color:var(--ink);border:1px solid var(--line);border-radius:15px;padding:16px;width:min(660px,calc(100% - 24px));max-height:85vh}.guide::backdrop{background:#070b09b5}.guide header{display:flex;justify-content:space-between;align-items:center;gap:10px}.guide h2{margin:0;font-size:22px}.guide p{color:var(--dim)}.guide summary{padding:9px 0;cursor:pointer;font-weight:650}.guide details{border-top:1px solid var(--line)}.guide li{padding:4px;font-size:14px}.guide small{color:var(--mint);margin-left:6px}.guide ol{padding-inline-start:26px}
+@media(max-width:815px){.section-needed{grid-column:1/-1}}
+@media(max-width:430px){.top-actions .subtle{font-size:12px;padding:6px}.brand{font-size:17px}.chapter-controls select{max-width:200px}}
+
+.mode-switch{display:flex;gap:4px;margin-top:13px;padding:4px;width:max-content;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.mode-switch button{color:var(--dim);background:transparent;border:0;border-radius:6px;padding:6px 11px;font-size:14px}
+.mode-switch button[aria-pressed="true"]{color:#17261e;background:var(--mint);font-weight:700}
+.factory-intro{display:flex;align-items:end;justify-content:space-between;gap:16px;padding:23px 0}
+.factory-intro p{margin:7px 0 0;color:var(--dim)}
+.factory-summary{display:flex;flex-direction:column;gap:3px;text-align:right;white-space:nowrap;color:var(--mint);font:13px/1.6 ui-monospace,monospace}
+.factory-lock{padding:24px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.factory-lock h2,.factory-lock p{margin:0 0 12px}
+.factory-lock p{color:var(--dim)}
+.factory-layout{display:grid;grid-template-columns:minmax(0,1fr) 245px;gap:18px;align-items:start}
+.factory-group{margin-bottom:20px}
+.factory-group h2,.factory-stockbox h2,.dispatch-panel h2{font-size:18px;margin:0 0 10px}
+.factory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:9px}
+.factory-card,.factory-stockbox,.dispatch-panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:13px}
+.factory-card.machine-online{border-color:#476051}
+.machine-title{display:grid;grid-template-columns:31px minmax(0,1fr) max-content;align-items:center;gap:8px}
+.machine-icon{display:grid;place-items:center;background:#35483f;color:var(--mint);font:700 19px/1 system-ui,sans-serif;border-radius:7px;width:31px;height:31px}
+.machine-title h3{font-size:15px;line-height:1.2;margin:0}
+.machine-state{color:var(--dim);font:11px ui-monospace,monospace}
+.machine-online .machine-state{color:var(--mint)}
+.machine-gate,.machine-effect{margin:8px 0 0;color:var(--dim);font-size:13px}
+.machine-costs,.job-list{list-style:none;margin:8px 0 0;padding:0}
+.machine-costs{display:flex;flex-wrap:wrap;gap:4px}
+.machine-costs li{font:12px/1.2 ui-monospace,monospace;border:1px solid #654a35;background:#2d271f;color:var(--gold);padding:4px 6px;border-radius:5px}
+.machine-costs li.cost-ready{border-color:#496554;background:#25352c;color:var(--mint)}
+.machine-actions{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.machine-build:enabled{color:#15271d;background:var(--mint);border-color:var(--mint);font-weight:700}
+.factory-job{display:flex;justify-content:space-between;align-items:start;gap:6px;font-size:13px;border-top:1px solid var(--line);padding-top:7px;margin-top:7px}
+.job-copy{flex:1;min-width:0}
+.job-copy small{display:block;color:var(--dim);font-size:12px}
+.job-copy progress{width:100%;height:5px;display:block;margin-top:5px;accent-color:var(--mint)}
+.factory-job .small-button{font-size:12px;padding:4px 6px}
+.factory-stockbox{position:sticky;top:8px}
+.factory-stockbox dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 8px;margin:0;font-size:14px}
+.factory-stockbox dt{color:var(--dim)}
+.factory-stockbox dd{margin:0;font:700 14px/1.45 ui-monospace,monospace;color:var(--mint)}
+.factory-stockbox p,.dispatch-panel p{color:var(--dim);font-size:13px;margin:8px 0 0}
+.dispatch-panel{margin-bottom:14px;border-color:#587963}
+.dispatch-panel header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.dispatch-panel h2{margin:0}
+.dispatch-panel label{display:flex;align-items:center;gap:6px;color:var(--mint);font-size:14px}
+.dispatch-panel input{accent-color:var(--mint)}
+.factory-notice{color:var(--mint);font-size:14px;min-height:1.4em;margin:0 0 8px}
+.factory-screen [hidden],#map-screen[hidden]{display:none}
+@media(max-width:815px){
+  .factory-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+  .factory-layout{grid-template-columns:minmax(0,1fr) 165px;gap:8px}
+}
+@media(max-width:520px){
+  .factory-layout{display:flex;flex-direction:column-reverse;align-items:stretch}
+  .factory-stockbox{position:static;margin-bottom:6px}
+  .factory-intro{gap:10px;align-items:start;flex-direction:column}
+  .factory-summary{text-align:left;flex-direction:row;flex-wrap:wrap;gap:6px 12px}
+}
+.iron-section{border:1px solid #67533c;border-radius:14px;background:#25241e;padding:12px}
+.iron-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.iron-header h2{margin:0;color:#ffe1bf}
+.steam-capacity{color:var(--gold);font:700 12px/1.2 ui-monospace,monospace}
+.steam-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:10px}
+.steam-panel>section{background:#1b201d;border:1px solid #514b3c;border-radius:9px;padding:10px}
+.steam-panel h3,.iron-build-label{font-size:15px;margin:0 0 6px}
+.iron-build-label{margin-top:12px}
+.steam-machines{list-style:none;padding:0;margin:6px 0 0}
+.steam-machine{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:2px 6px;padding:7px 0;border-top:1px solid var(--line);font-size:13px}
+.steam-machine label{display:flex;align-items:center;gap:4px;cursor:pointer}
+.steam-machine input{accent-color:var(--gold);margin:0}
+.steam-demand{color:var(--gold);white-space:nowrap;font:12px/1.5 ui-monospace,monospace}
+.steam-machine-status{grid-column:1/-1;color:var(--dim)}
+.steam-trials{display:grid;gap:6px;margin-top:8px}
+.trial-card{border:1px solid #514b3c;border-radius:8px;padding:8px}
+.trial-card.trial-passed{border-color:#5d8469}
+.trial-card h4{font-size:14px;margin:0}
+.trial-card .machine-effect{margin-top:4px}
+.trial-readout{font-size:12px;color:var(--mint);margin:6px 0 2px}
+.trial-card progress{width:100%;height:6px;accent-color:var(--gold);display:block}
+@media(max-width:1030px){.steam-panel{grid-template-columns:1fr}}
+.goal button[hidden]{display:none}
+
+.rail-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,250px);gap:12px;align-items:start}
+.rail-panel{border:1px solid #4c5147;border-radius:13px;padding:13px;background:var(--panel);margin-bottom:12px}
+.rail-panel h2{font-size:18px;margin:0 0 10px}
+.rail-network{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bottom:12px}
+.rail-station{background:#1e2523;border:1px solid var(--line);border-radius:7px;padding:8px;min-width:0}
+.rail-station.on-route{background:#2e3026;border-color:#a78b64}
+.rail-station strong{font-size:13px;display:block}
+.rail-station small{display:block;color:var(--dim);font-size:12px;line-height:1.3;margin-top:3px}
+.rail-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end}
+.rail-form label{font-size:13px;color:var(--dim);display:flex;flex-direction:column;gap:3px}
+.rail-form select,.rail-form input{width:100%;padding:7px 5px;font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:6px;background:#202923}
+.rail-send{grid-column:1/-1}
+#rail-path,#rail-feedback,.rail-commerce p{margin:5px 0;color:var(--dim);font-size:13px}
+#rail-path{color:var(--gold)}
+.rail-credit{color:var(--mint);font-size:15px}
+.rail-credit strong{font:700 21px ui-monospace,monospace}
+.rail-commerce hr{border:0;border-top:1px solid var(--line);margin:12px 0}
+.rail-commerce{position:sticky;top:8px}
+.rail-transit{padding:0;margin:0;list-style:none}
+.rail-transit li{padding:6px 0;border-top:1px solid var(--line);font-size:13px}
+.rail-transit small,.rail-contract p{display:block;color:var(--dim);font-size:13px;margin:4px 0}
+.rail-orders{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:7px}
+.rail-contract{border:1px solid var(--line);border-radius:8px;padding:9px}
+.rail-contract.complete{border-color:#537960}
+.rail-contract h3{font-size:15px;margin:0 0 5px}
+.rail-contract .small-button{margin-top:6px}
+@media(max-width:720px){.rail-network{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:510px){.rail-grid{display:flex;flex-direction:column-reverse;align-items:stretch}.rail-commerce{position:static}.rail-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.movement-panel{margin-bottom:12px;background:#1b2420;border:1px solid #44584c;border-radius:13px;padding:12px}
+.movement-panel h2{margin:0 0 7px;font-size:16px}
+.movement-row{display:grid;grid-template-columns: minmax(85px,1fr) minmax(70px,1.25fr) minmax(85px,1fr);gap:7px;align-items:center;margin:7px 0;font-size:12px}
+.movement-end{border:1px solid #46554b;border-radius:6px;padding:5px;text-align:center;color:var(--ink);background:#252f28;text-wrap:balance}
+.movement-path{position:relative;border-bottom:2px dashed #647e6d;min-height:25px;text-align:center}
+.movement-good{display:block;color:var(--dim);padding:0 2px 12px;font-size:11px}
+.carrier{position:absolute;left:2%;bottom:-6px;width:18px;height:18px;pointer-events:none}
+.carrier i{position:absolute;inset:1px 2px 5px;background:#d6f1b8;border:1px solid #94b07f;border-radius:4px;animation:waddle .25s ease-in-out infinite alternate}
+.carrier::after,.carrier::before{content:'';position:absolute;bottom:1px;width:3px;height:5px;background:#d5e7cd;border-radius:1px;animation:carrier-step .23s ease-in-out infinite alternate}
+.carrier::before{left:5px}.carrier::after{right:4px;animation-direction:alternate-reverse}
+#movement-inbound .carrier i{background:#ffc58c;border-color:#aa8158}
+@keyframes waddle{from{transform:rotate(-13deg) translateY(0)}to{transform:rotate(11deg) translateY(-2px)}}
+@keyframes carrier-step{to{transform:translateY(-2px)}}
+#rail-diagram{display:block;width:100%;height:142px;margin-bottom:8px;border:1px solid #455144;border-radius:8px;background:radial-gradient(ellipse at 50% 50%,#272e26,#1a211d)}
+.steam-source{display:flex;align-items:center;gap:7px;color:var(--gold);font-size:13px;margin-top:8px}
+.steam-source strong{font-weight:650}
+.steam-source .machine-icon{flex:0 0 auto}
+.steam-machines{margin-left:14px;padding-left:12px;border-left:5px solid #826e51}
+.steam-machine{position:relative}
+.steam-machine::before{content:'';position:absolute;top:12px;left:-16px;width:13px;height:7px;background:#665c4b;border-radius:0 4px 4px 0}
+.steam-machine.steam-connected::before{background:repeating-linear-gradient(90deg,#a47343 0 4px,#ffcf91 4px 7px);background-size:14px 7px;animation:steam-pulse .65s linear infinite}
+@keyframes steam-pulse{to{background-position:14px 0}}
+.save-buttons{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.save-buttons input{width:100%;color:var(--dim);margin-bottom:5px}
+@media(prefers-reduced-motion:reduce){.carrier i,.carrier::before,.carrier::after,.steam-machine.steam-connected::before{animation:none}}
+
+</style>
+</head>
+<body>
+<main class="shell">
+<header class="top"><div class="brand"><span class="mark" aria-hidden="true">⌘</span>Kilnworks</div><div class="top-actions"><button class="subtle" id="open-saves">Saves</button><button class="subtle" id="open-guide">Recipe book</button><button class="subtle" id="reset">Restart map</button></div></header>
+<nav class="mode-switch" aria-label="Game view"><button id="map-tab" aria-pressed="true">Discovery map</button><button id="factory-tab" aria-pressed="false">Production</button><button id="rail-tab" aria-pressed="false">Rail freight</button></nav>
+<div id="map-screen">
+<nav class="chapter-controls" aria-label="Workshop navigation"><label>Workshop <select id="chapter"></select></label><span class="chapter-total" id="total"></span></nav>
+<div class="intro"><div><div class="eyebrow" id="level-number"></div><h1 id="level-title"></h1></div><p id="level-caption"></p></div>
+<div class="layout">
+<section class="board" aria-label="Merge game"><header class="board-head"><strong>Discovery map</strong><div class="counts" id="counts"></div></header>
+<div class="viewport" id="viewport" aria-label="Pannable discovery map">
+<div class="grid" id="grid"></div>
+<div class="plane" id="plane"><svg class="wires" id="wires" width="1" height="1" aria-hidden="true"></svg></div>
+<div class="map-controls"><button id="out" aria-label="Zoom out">−</button><span class="zoom" id="zoom"></span><button id="in" aria-label="Zoom in">+</button><button id="fit">Fit map</button></div>
+</div>
+<footer class="board-foot"><p class="status" id="status" role="status">Overlap two pieces or select them one at a time.</p><button class="small-button" id="hint">Get a hint</button></footer>
+</section>
+<aside class="sidebar" aria-label="Level progress">
+<div class="goal" id="goal"><div class="eyebrow" id="goal-label">Level goal</div><div class="goal-row" id="goal-row"></div><p id="goal-text"></p><button class="small-button" id="next" hidden>Next workshop</button><button class="small-button" id="commission-link" hidden>Go to commissioning</button><button class="small-button" id="rail-link" hidden>Go to Rail freight</button></div>
+<section class="section"><h2>Tools</h2><ol id="tools"></ol><p class="tool-note">Unlocked tools carry forward.</p></section>
+<section class="section"><h2>Unlocked ingredients</h2><ol id="ingredients"></ol><p class="empty" id="ingredients-empty">Find ingredients to use in later workshops.</p></section>
+<section class="section section-needed" id="needed" hidden><h2>Undiscovered supplies</h2><div class="missing-list" id="missing"></div></section>
+<section class="section"><h2>Discovered recipes</h2><ol id="recipes"></ol><p class="empty" id="empty">Your matches will appear here.</p></section>
+<div class="legend" aria-label="Connection legend"><span><i></i> Open connections</span><span><i></i> Locked connections</span></div>
+</aside>
+</div>
+</div>
+<section id="factory-screen" class="factory-screen" aria-labelledby="factory-title" hidden>
+  <div class="factory-intro">
+    <div><h1 id="factory-title">Production</h1><p>Put your discoveries to work and stockpile goods to build new machines.</p></div>
+    <div class="factory-summary" aria-label="Production totals"><span id="factory-running"></span><span id="factory-units"></span></div>
+  </div>
+  <section id="factory-lock" class="factory-lock" hidden>
+    <h2>Build the Kiln to open production</h2>
+    <p>The Kiln Yard will turn out Fired Brick and Clay Mortar for your first automated workshops.</p>
+    <button id="factory-to-map" class="small-button">Back to the map</button>
+  </section>
+  <div id="factory-content" hidden>
+    <p class="factory-notice" id="factory-status" role="status"></p>
+    <section class="dispatch-panel" id="dispatch-panel" hidden>
+      <header><h2>Dispatch Controller</h2><label><input id="dispatch-toggle" type="checkbox"> Automation on</label></header>
+      <p id="dispatch-readout"></p><p id="factory-queue"></p><p id="queue-reserve"></p>
+    </section>
+    <section class="movement-panel" id="movement-panel" hidden aria-label="Goods in motion"><h2>Goods in motion</h2><div class="movement-row" id="movement-outbound"><span class="movement-end movement-from">Production</span><div class="movement-path"><span class="movement-good">Waiting for goods</span><span class="carrier" hidden aria-hidden="true"><i></i></span></div><span class="movement-end movement-to">Stockpile</span></div><div class="movement-row" id="movement-inbound"><span class="movement-end movement-from">Stockpile</span><div class="movement-path"><span class="movement-good">Waiting for goods</span><span class="carrier" hidden aria-hidden="true"><i></i></span></div><span class="movement-end movement-to">Workshops</span></div></section>
+    <div class="factory-layout">
+      <div>
+        <section class="factory-group iron-section" id="iron-section" aria-labelledby="steam-heading" hidden>
+          <header class="iron-header"><h2 tabindex="-1" id="steam-heading">Ironworks</h2><span id="steam-capacity" class="steam-capacity"></span></header>
+          <div class="steam-panel">
+            <section aria-labelledby="steam-valves-title">
+              <h3 id="steam-valves-title">Steam valves</h3>
+              <p id="steam-fuel" class="machine-effect"></p>
+              <div class="steam-source"><span class="machine-icon" aria-hidden="true">≈</span><strong>Engine House</strong></div>
+              <ul id="steam-machines" class="steam-machines"></ul>
+            </section>
+            <section aria-labelledby="commission-title">
+              <h3 id="commission-title">Commissioning</h3>
+              <p class="machine-effect">Keep the specified machines powered together with their inputs supplied. Then deliver the order.</p>
+              <div id="steam-trials" class="steam-trials"></div>
+            </section>
+          </div>
+          <h3 class="iron-build-label">Ironworks buildings</h3>
+          <div id="iron-buildings" class="factory-grid"></div>
+        </section>
+
+        <section class="factory-group" id="rail-build-group" hidden><h2>Steel and rail buildings</h2><div class="factory-grid" id="rail-buildings"></div></section>
+        <section class="factory-group"><h2>Workshops</h2><div class="factory-grid" id="factory-workshops"></div></section>
+        <section class="factory-group"><h2>Machine upgrades</h2><div class="factory-grid" id="factory-upgrades"></div></section>
+      </div>
+      <section class="factory-stockbox" aria-label="Stored goods">
+        <h2>Stockpile</h2><p id="stock-empty">Build the Kiln Yard to start making goods.</p><dl id="factory-stock"></dl>
+        <p>Goods keep accumulating for up to one hour while you’re away.</p>
+      </section>
+    </div>
+  </div>
+</section>
+<section id="rail-screen" class="factory-screen" aria-labelledby="rail-title" hidden>
+  <div class="factory-intro"><div><h1 id="rail-title">Rail freight</h1><p>Move goods between workshops and fulfill freight contracts.</p></div><div class="factory-summary" id="rail-totals"></div></div>
+  <section id="rail-lock" class="factory-lock"><h2>Build the first freight locomotive</h2><p>Discover the Steam Locomotive in The First Railway, then build a Freight Locomotive in Production.</p><button id="rail-to-production" class="small-button">Open Production</button></section>
+  <div id="rail-content" hidden>
+    <p class="factory-notice" id="rail-status" role="status"></p>
+    <div class="rail-grid">
+      <div>
+        <section class="rail-panel" aria-labelledby="rail-dispatch-title">
+          <h2 id="rail-dispatch-title">Dispatch a train</h2>
+          <canvas id="rail-diagram" aria-hidden="true"></canvas>
+          <div class="rail-network" id="rail-network" aria-label="Rail stations and receiving stock"></div>
+          <form id="rail-form" class="rail-form">
+            <label>From <select id="rail-from"></select></label>
+            <label>To <select id="rail-to"></select></label>
+            <label>Route <select id="rail-via"></select></label>
+            <label>Cargo <select id="rail-good"></select></label>
+            <label>Units <input id="rail-amount" type="number" min="1" max="12" step="1" value="8" required></label>
+            <div class="rail-send"><p id="rail-path"></p><p id="rail-feedback"></p><button id="rail-go" type="submit" class="small-button machine-build">Dispatch train</button></div>
+          </form>
+        </section>
+        <section class="rail-panel" aria-labelledby="rail-transit-title"><h2 id="rail-transit-title">Trains in transit</h2><ul id="rail-transit" class="rail-transit"></ul><p id="rail-idle" class="machine-effect">No trains in transit.</p></section>
+        <section class="rail-panel" aria-labelledby="rail-orders-title"><h2 id="rail-orders-title">Freight contracts</h2><div id="rail-orders" class="rail-orders"></div></section>
+      </div>
+      <aside class="rail-panel rail-commerce" aria-labelledby="rail-commerce-title">
+        <h2 id="rail-commerce-title">Trade account</h2>
+        <div class="rail-credit"><strong id="rail-money"></strong> credits</div>
+        <p id="rail-rank"></p>
+        <p>Buy a charter to raise the payout on every future contract by 20 percentage points. Charters are permanent.</p>
+        <button id="rail-charter" class="small-button">Buy charter</button>
+        <hr>
+        <p>Buy another locomotive to dispatch an extra train at the same time.</p>
+        <button id="rail-lease" class="small-button">Buy locomotive</button>
+      </aside>
+    </div>
+  </div>
+</section>
+
+</main>
+<dialog id="guide" class="guide" aria-labelledby="guide-title"><header><h2 id="guide-title">Recipe book</h2><form method="dialog"><button class="small-button">Close</button></form></header><p>Open a workshop to reveal its 20 recipes.</p><div id="guide-levels"></div></dialog>
+<dialog id="save-dialog" class="guide" aria-labelledby="save-title"><header><h2 id="save-title">Saves</h2><form method="dialog"><button class="small-button">Close</button></form></header><p>Export your progress or move it to another browser or site.</p><div class="save-buttons"><button class="small-button" id="save-export">Export save</button></div><div class="save-buttons"><label for="save-file">Kilnworks save file</label><input id="save-file" type="file" accept=".json,application/json"><button class="small-button" id="save-import">Import save</button></div><p id="save-status" role="status"></p></dialog>
+<script>
+'use strict';
+const items = {
+  clay: ['Clay','◉','#594438','#ffd3b3',-135,-90],
+  water: ['Water','♦','#304957','#a7e1f7',135,-90],
+  mold: ['Brick Mold','▣','#544435','#ffdbab',-135,90],
+  sand: ['Sand','⁙','#544e33','#f7e5ac',135,90],
+  wet: ['Wet Clay','◒','#594438','#ffd3b3',0,-220],
+  unfired: ['Unfired Brick','▰','#633c33','#ffc2a9',-245,-235],
+  mortar: ['Clay Mortar','◩','#594a38','#ffdfad',245,-235],
+  kiln: ['Kiln','♨','#654732','#ffc58c',0,-390],
+  stack: ['Dry Brick Stack','▤','#633c33','#ffc2a9',-408,-110]
+};
+const levels = [
+  {title: "The First Kiln", goal: "kiln", starters: ["clay", "water", "mold", "sand"], imports: [], recipes: [
+    {"inputs": ["clay", "water"], "result": "wet", "hint": "Dampen a powdery material before shaping it."},
+    {"inputs": ["wet", "mold"], "result": "unfired", "hint": "Put a shapeable material into the mold."},
+    {"inputs": ["wet", "sand"], "result": "mortar", "hint": "A gritty aggregate keeps wet clay from shrinking as much."},
+    {"inputs": ["unfired", "mortar"], "result": "kiln", "hint": "Stack molded building pieces with a material that holds them together."},
+    {"inputs": ["unfired", "sand"], "result": "stack"},
+    {"inputs": ["clay", "sand"], "result": "grog-mix"},
+    {"inputs": ["water", "sand"], "result": "wet-sand"},
+    {"inputs": ["water", "wet"], "result": "clay-slip"},
+    {"inputs": ["mold", "wet-sand"], "result": "sand-form"},
+    {"inputs": ["clay-slip", "unfired"], "result": "slip-coated-brick"},
+    {"inputs": ["kiln", "unfired"], "result": "fired-brick"},
+    {"inputs": ["kiln", "slip-coated-brick"], "result": "slip-faced-brick"},
+    {"inputs": ["kiln", "stack"], "result": "fired-brick-stack"},
+    {"inputs": ["kiln", "grog-mix"], "result": "fired-grog"},
+    {"inputs": ["fired-grog", "wet"], "result": "grog-clay"},
+    {"inputs": ["grog-clay", "mold"], "result": "heatproof-blank"},
+    {"inputs": ["kiln", "heatproof-blank"], "result": "kiln-tile"},
+    {"inputs": ["clay-slip", "sand-form"], "result": "sand-cast-clay-dish"},
+    {"inputs": ["kiln", "sand-cast-clay-dish"], "result": "fired-clay-dish"},
+    {"inputs": ["fired-brick", "mortar"], "result": "brick-wall"}
+  ]},
+  {title: "Clear as Glass", goal: "glass-furnace", starters: ["sand", "limestone", "soda-ash", "reed", "water"], imports: ["mortar", "kiln", "kiln-tile", "fired-brick"], recipes: [
+    {"inputs": ["limestone", "water"], "result": "limestone-slurry"},
+    {"inputs": ["soda-ash", "water"], "result": "soda-solution"},
+    {"inputs": ["sand", "reed"], "result": "screened-sand"},
+    {"inputs": ["screened-sand", "soda-ash"], "result": "fluxed-sand"},
+    {"inputs": ["fluxed-sand", "limestone"], "result": "glass-batch"},
+    {"inputs": ["mortar", "limestone"], "result": "furnace-mortar"},
+    {"inputs": ["kiln", "limestone"], "result": "quicklime"},
+    {"inputs": ["quicklime", "water"], "result": "slaked-lime"},
+    {"inputs": ["slaked-lime", "sand"], "result": "lime-plaster"},
+    {"inputs": ["limestone-slurry", "kiln-tile"], "result": "lime-coated-tile"},
+    {"inputs": ["furnace-mortar", "kiln"], "result": "glass-furnace"},
+    {"inputs": ["glass-furnace", "glass-batch"], "result": "glass"},
+    {"inputs": ["fired-brick", "lime-plaster"], "result": "plastered-brick"},
+    {"inputs": ["glass", "water"], "result": "cracked-glass"},
+    {"inputs": ["glass", "sand"], "result": "frosted-glass"},
+    {"inputs": ["cracked-glass", "glass-furnace"], "result": "recycled-glass"},
+    {"inputs": ["reed", "glass"], "result": "glass-bead"},
+    {"inputs": ["reed", "glass-batch"], "result": "bead-blank"},
+    {"inputs": ["glass-furnace", "bead-blank"], "result": "reed-formed-bead"},
+    {"inputs": ["lime-plaster", "frosted-glass"], "result": "frosted-window-panel"}
+  ]},
+  {title: "The Coppersmith", goal: "forge", starters: ["copper-ore", "charcoal", "stone", "wood", "water"], imports: ["glass-furnace", "mortar"], recipes: [
+    {"inputs": ["stone", "wood"], "result": "stone-hammer"},
+    {"inputs": ["copper-ore", "stone-hammer"], "result": "crushed-copper-ore"},
+    {"inputs": ["crushed-copper-ore", "water"], "result": "washed-copper-ore"},
+    {"inputs": ["charcoal", "washed-copper-ore"], "result": "copper-charge"},
+    {"inputs": ["glass-furnace", "copper-charge"], "result": "copper-ingot"},
+    {"inputs": ["copper-ingot", "stone-hammer"], "result": "copper-sheet"},
+    {"inputs": ["copper-sheet", "wood"], "result": "copper-edged-handle"},
+    {"inputs": ["copper-sheet", "water"], "result": "rinsed-copper"},
+    {"inputs": ["glass-furnace", "copper-sheet"], "result": "annealed-copper"},
+    {"inputs": ["annealed-copper", "stone-hammer"], "result": "copper-bowl"},
+    {"inputs": ["stone", "charcoal"], "result": "forge-hearth"},
+    {"inputs": ["forge-hearth", "mortar"], "result": "lined-hearth"},
+    {"inputs": ["lined-hearth", "copper-sheet"], "result": "forge"},
+    {"inputs": ["forge", "copper-ingot"], "result": "molten-copper"},
+    {"inputs": ["molten-copper", "stone"], "result": "cast-copper-blank"},
+    {"inputs": ["cast-copper-blank", "stone-hammer"], "result": "copper-rivets"},
+    {"inputs": ["copper-rivets", "copper-sheet"], "result": "riveted-copper-tray"},
+    {"inputs": ["copper-bowl", "charcoal"], "result": "coal-scoop"},
+    {"inputs": ["wood", "charcoal"], "result": "torch-blank"},
+    {"inputs": ["forge", "torch-blank"], "result": "lit-torch"}
+  ]},
+  {title: "A Grain of Wood", goal: "workbench", starters: ["wood", "stone", "tree-resin", "flax"], imports: ["forge", "copper-sheet"], recipes: [
+    {"inputs": ["forge", "copper-sheet"], "result": "copper-tool-blank"},
+    {"inputs": ["copper-tool-blank", "stone"], "result": "sharpened-copper-edge"},
+    {"inputs": ["sharpened-copper-edge", "wood"], "result": "drawknife"},
+    {"inputs": ["drawknife", "wood"], "result": "planed-board"},
+    {"inputs": ["wood", "tree-resin"], "result": "resinous-wood"},
+    {"inputs": ["drawknife", "resinous-wood"], "result": "resin-shavings"},
+    {"inputs": ["planed-board", "tree-resin"], "result": "sealed-board"},
+    {"inputs": ["drawknife", "planed-board"], "result": "wooden-pegs"},
+    {"inputs": ["wooden-pegs", "planed-board"], "result": "pegged-frame"},
+    {"inputs": ["pegged-frame", "sealed-board"], "result": "workbench"},
+    {"inputs": ["workbench", "planed-board"], "result": "fitted-panel"},
+    {"inputs": ["workbench", "wooden-pegs"], "result": "peg-joinery"},
+    {"inputs": ["fitted-panel", "wooden-pegs"], "result": "wooden-crate"},
+    {"inputs": ["drawknife", "flax"], "result": "stripped-flax"},
+    {"inputs": ["stripped-flax", "stone"], "result": "flax-fiber"},
+    {"inputs": ["flax-fiber", "tree-resin"], "result": "resin-cord"},
+    {"inputs": ["wooden-pegs", "flax-fiber"], "result": "peg-trellis"},
+    {"inputs": ["workbench", "copper-sheet"], "result": "copper-corner-brackets"},
+    {"inputs": ["copper-corner-brackets", "wooden-crate"], "result": "reinforced-crate"},
+    {"inputs": ["workbench", "sealed-board"], "result": "wooden-tray"}
+  ]},
+  {title: "The Woven Room", goal: "loom", starters: ["wool", "flax", "water", "wood", "oak-beam"], imports: ["stone-hammer", "workbench", "flax-fiber", "copper-sheet"], recipes: [
+    {"inputs": ["flax", "water"], "result": "soaked-flax"},
+    {"inputs": ["soaked-flax", "stone-hammer"], "result": "softened-flax"},
+    {"inputs": ["softened-flax", "workbench"], "result": "combed-flax"},
+    {"inputs": ["flax-fiber", "wood"], "result": "flax-distaff"},
+    {"inputs": ["workbench", "wood"], "result": "spindle-blank"},
+    {"inputs": ["spindle-blank", "copper-sheet"], "result": "drop-spindle"},
+    {"inputs": ["drop-spindle", "combed-flax"], "result": "linen-thread"},
+    {"inputs": ["drop-spindle", "wool"], "result": "wool-yarn"},
+    {"inputs": ["workbench", "oak-beam"], "result": "loom-frame"},
+    {"inputs": ["linen-thread", "loom-frame"], "result": "warped-frame"},
+    {"inputs": ["warped-frame", "drop-spindle"], "result": "loom"},
+    {"inputs": ["loom", "linen-thread"], "result": "linen-cloth"},
+    {"inputs": ["loom", "wool-yarn"], "result": "wool-cloth"},
+    {"inputs": ["linen-thread", "wool-yarn"], "result": "mixed-yarn"},
+    {"inputs": ["loom", "mixed-yarn"], "result": "linsey-cloth"},
+    {"inputs": ["linen-cloth", "water"], "result": "washed-linen"},
+    {"inputs": ["washed-linen", "workbench"], "result": "folded-linen"},
+    {"inputs": ["wool-cloth", "water"], "result": "wet-wool"},
+    {"inputs": ["wet-wool", "stone-hammer"], "result": "felt-pad"},
+    {"inputs": ["felt-pad", "linen-cloth"], "result": "quilted-pad"}
+  ]},
+  {title: "Pulp and Paper", goal: "paper-press", starters: ["wood", "water", "starch", "stone", "warm-water", "hemp-thread", "hardwood-beam", "brass-rod"], imports: ["stone-hammer", "linen-cloth", "loom", "planed-board", "workbench", "forge", "linen-thread"], recipes: [
+    {"inputs": ["stone-hammer", "wood"], "result": "wood-chips"},
+    {"inputs": ["wood-chips", "water"], "result": "soaked-chips"},
+    {"inputs": ["soaked-chips", "stone-hammer"], "result": "wood-pulp"},
+    {"inputs": ["linen-cloth", "warm-water"], "result": "soaked-rag"},
+    {"inputs": ["soaked-rag", "stone-hammer"], "result": "rag-pulp"},
+    {"inputs": ["wood-pulp", "rag-pulp"], "result": "mixed-pulp"},
+    {"inputs": ["loom", "hemp-thread"], "result": "screen-mesh"},
+    {"inputs": ["screen-mesh", "planed-board"], "result": "paper-screen"},
+    {"inputs": ["paper-screen", "mixed-pulp"], "result": "wet-paper"},
+    {"inputs": ["paper-screen", "rag-pulp"], "result": "wet-rag-paper"},
+    {"inputs": ["workbench", "hardwood-beam"], "result": "press-frame"},
+    {"inputs": ["brass-rod", "forge"], "result": "press-screw-blank"},
+    {"inputs": ["press-frame", "press-screw-blank"], "result": "paper-press"},
+    {"inputs": ["paper-press", "wet-paper"], "result": "paper"},
+    {"inputs": ["paper-press", "wet-rag-paper"], "result": "rag-paper"},
+    {"inputs": ["starch", "water"], "result": "starch-size"},
+    {"inputs": ["paper", "starch-size"], "result": "sized-paper"},
+    {"inputs": ["stone", "rag-paper"], "result": "burnished-paper"},
+    {"inputs": ["paper", "linen-thread"], "result": "sewn-booklet"},
+    {"inputs": ["workbench", "sewn-booklet"], "result": "bound-notebook"}
+  ]},
+  {title: "The Color Garden", goal: "dye-vat", starters: ["madder-root", "indigo-leaf", "alum", "water", "cedar-slat"], imports: ["stone-hammer", "linen-cloth", "workbench", "copper-sheet", "wool-yarn", "loom", "mixed-pulp", "paper"], recipes: [
+    {"inputs": ["madder-root", "stone-hammer"], "result": "crushed-madder"},
+    {"inputs": ["crushed-madder", "water"], "result": "madder-extract"},
+    {"inputs": ["indigo-leaf", "water"], "result": "soaked-indigo"},
+    {"inputs": ["soaked-indigo", "stone-hammer"], "result": "indigo-mash"},
+    {"inputs": ["alum", "water"], "result": "alum-bath"},
+    {"inputs": ["linen-cloth", "alum-bath"], "result": "mordanted-linen"},
+    {"inputs": ["workbench", "cedar-slat"], "result": "vat-staves"},
+    {"inputs": ["copper-sheet", "stone-hammer"], "result": "copper-hoop"},
+    {"inputs": ["vat-staves", "copper-hoop"], "result": "dye-vat"},
+    {"inputs": ["dye-vat", "madder-extract"], "result": "madder-dye"},
+    {"inputs": ["dye-vat", "indigo-mash"], "result": "indigo-dye"},
+    {"inputs": ["madder-dye", "mordanted-linen"], "result": "red-linen"},
+    {"inputs": ["indigo-dye", "linen-cloth"], "result": "blue-linen"},
+    {"inputs": ["madder-dye", "wool-yarn"], "result": "red-yarn"},
+    {"inputs": ["indigo-dye", "wool-yarn"], "result": "blue-yarn"},
+    {"inputs": ["red-yarn", "blue-yarn"], "result": "two-color-yarn"},
+    {"inputs": ["loom", "two-color-yarn"], "result": "striped-cloth"},
+    {"inputs": ["mixed-pulp", "madder-dye"], "result": "rose-pulp"},
+    {"inputs": ["paper", "indigo-dye"], "result": "blue-paper"},
+    {"inputs": ["linen-cloth", "striped-cloth"], "result": "reversible-cloth"}
+  ]},
+  {title: "Light and Lenses", goal: "lens-grinder", starters: ["sand", "water", "emery", "oak-plank", "copper-disc"], imports: ["glass", "forge", "workbench", "planed-board", "copper-sheet", "glass-batch", "paper"], recipes: [
+    {"inputs": ["glass", "forge"], "result": "softened-glass"},
+    {"inputs": ["softened-glass", "sand"], "result": "rough-lens-blank"},
+    {"inputs": ["emery", "water"], "result": "abrasive-slurry"},
+    {"inputs": ["workbench", "oak-plank"], "result": "grinder-base"},
+    {"inputs": ["forge", "copper-disc"], "result": "grinding-cup"},
+    {"inputs": ["grinding-cup", "grinder-base"], "result": "lens-grinder"},
+    {"inputs": ["lens-grinder", "rough-lens-blank"], "result": "ground-lens"},
+    {"inputs": ["ground-lens", "abrasive-slurry"], "result": "polished-lens"},
+    {"inputs": ["polished-lens", "planed-board"], "result": "hand-magnifier"},
+    {"inputs": ["glass", "copper-sheet"], "result": "framed-pane"},
+    {"inputs": ["glass-batch", "forge"], "result": "remelted-batch"},
+    {"inputs": ["paper", "water"], "result": "translucent-paper"},
+    {"inputs": ["polished-lens", "translucent-paper"], "result": "focus-screen"},
+    {"inputs": ["lens-grinder", "glass"], "result": "flat-glass-disc"},
+    {"inputs": ["flat-glass-disc", "copper-sheet"], "result": "inspection-window"},
+    {"inputs": ["flat-glass-disc", "abrasive-slurry"], "result": "frosted-disc"},
+    {"inputs": ["frosted-disc", "paper"], "result": "light-diffuser"},
+    {"inputs": ["hand-magnifier", "paper"], "result": "reading-loupe"},
+    {"inputs": ["focus-screen", "planed-board"], "result": "image-viewer"},
+    {"inputs": ["image-viewer", "framed-pane"], "result": "viewing-box"}
+  ]},
+  {title: "The Printing Room", goal: "printing-press", starters: ["charcoal", "linseed-oil", "pine-slat", "basswood", "timber", "iron-slab"], imports: ["stone-hammer", "indigo-dye", "workbench", "drawknife", "paper", "forge", "linen-thread", "paper-press", "polished-lens", "madder-dye", "copper-ingot", "linen-cloth"], recipes: [
+    {"inputs": ["charcoal", "stone-hammer"], "result": "charcoal-powder"},
+    {"inputs": ["charcoal-powder", "linseed-oil"], "result": "black-ink"},
+    {"inputs": ["indigo-dye", "linseed-oil"], "result": "blue-printing-ink"},
+    {"inputs": ["workbench", "pine-slat"], "result": "type-tray"},
+    {"inputs": ["drawknife", "basswood"], "result": "printing-block"},
+    {"inputs": ["printing-block", "black-ink"], "result": "inked-block"},
+    {"inputs": ["inked-block", "paper"], "result": "block-print"},
+    {"inputs": ["workbench", "timber"], "result": "press-bed"},
+    {"inputs": ["forge", "iron-slab"], "result": "press-platen"},
+    {"inputs": ["press-bed", "press-platen"], "result": "printing-press"},
+    {"inputs": ["printing-press", "inked-block"], "result": "inked-press"},
+    {"inputs": ["inked-press", "paper"], "result": "printed-sheet"},
+    {"inputs": ["printed-sheet", "linen-thread"], "result": "printed-booklet"},
+    {"inputs": ["paper-press", "printed-booklet"], "result": "pressed-booklet"},
+    {"inputs": ["polished-lens", "printed-sheet"], "result": "proofed-print"},
+    {"inputs": ["madder-dye", "linseed-oil"], "result": "red-printing-ink"},
+    {"inputs": ["printing-block", "blue-printing-ink"], "result": "blue-inked-block"},
+    {"inputs": ["blue-inked-block", "paper"], "result": "blue-block-print"},
+    {"inputs": ["type-tray", "copper-ingot"], "result": "weighted-type-tray"},
+    {"inputs": ["printed-sheet", "linen-cloth"], "result": "cloth-backed-print"}
+  ]},
+  {title: "The Waterworks", goal: "waterwheel", starters: ["water", "oak-log", "oak-board", "stone", "leather", "bronze", "charcoal"], imports: ["workbench", "drawknife", "forge", "mortar", "paper-press", "loom", "printing-press", "black-ink", "stone-hammer", "lens-grinder", "printed-sheet"], recipes: [
+    {"inputs": ["workbench", "oak-log"], "result": "wheel-hub"},
+    {"inputs": ["drawknife", "oak-board"], "result": "wheel-paddles"},
+    {"inputs": ["wheel-hub", "wheel-paddles"], "result": "paddle-wheel"},
+    {"inputs": ["leather", "drawknife"], "result": "leather-belt"},
+    {"inputs": ["forge", "bronze"], "result": "bronze-bearing"},
+    {"inputs": ["bronze-bearing", "wheel-hub"], "result": "braced-hub"},
+    {"inputs": ["braced-hub", "paddle-wheel"], "result": "axled-wheel"},
+    {"inputs": ["mortar", "stone"], "result": "stone-channel"},
+    {"inputs": ["stone-channel", "water"], "result": "millrace"},
+    {"inputs": ["axled-wheel", "millrace"], "result": "waterwheel"},
+    {"inputs": ["waterwheel", "leather-belt"], "result": "belt-drive"},
+    {"inputs": ["belt-drive", "paper-press"], "result": "water-powered-paper-press"},
+    {"inputs": ["belt-drive", "loom"], "result": "water-powered-loom"},
+    {"inputs": ["belt-drive", "printing-press"], "result": "water-powered-printing-press"},
+    {"inputs": ["water-powered-printing-press", "black-ink"], "result": "inked-mill-press"},
+    {"inputs": ["stone-hammer", "stone"], "result": "millstone-blank"},
+    {"inputs": ["millstone-blank", "lens-grinder"], "result": "trued-millstone"},
+    {"inputs": ["trued-millstone", "belt-drive"], "result": "working-mill"},
+    {"inputs": ["working-mill", "charcoal"], "result": "milled-charcoal"},
+    {"inputs": ["inked-mill-press", "printed-sheet"], "result": "overprinted-sheet"}
+  ]},
+  {title: "The Ironworks", goal: "stationary-steam-engine", starters: ["iron-ore", "coal", "fireclay", "water", "limestone"], imports: ["kiln", "forge", "stone-hammer", "workbench", "copper-sheet"], recipes: [
+    {"inputs": ["coal", "kiln"], "result": "coke", "hint": "Heat the coal to prepare a fuel for ironworking."},
+    {"inputs": ["fireclay", "kiln"], "result": "firebrick", "hint": "Fireclay can be shaped into bricks that stand up to heat."},
+    {"inputs": ["firebrick", "iron-ore"], "result": "hearth-charge"},
+    {"inputs": ["firebrick", "forge"], "result": "iron-smelter", "hint": "Line a heat source with something that can withstand it."},
+    {"inputs": ["iron-ore", "stone-hammer"], "result": "crushed-iron-ore"},
+    {"inputs": ["limestone", "crushed-iron-ore"], "result": "fluxed-iron-charge"},
+    {"inputs": ["iron-smelter", "fluxed-iron-charge"], "result": "pig-iron", "hint": "Feed the smelter the prepared ore charge."},
+    {"inputs": ["iron-smelter", "hearth-charge"], "result": "smelter-slag"},
+    {"inputs": ["smelter-slag", "limestone"], "result": "slag-aggregate"},
+    {"inputs": ["pig-iron", "forge"], "result": "wrought-iron-bar", "hint": "Work the crude iron in a hot hearth to refine it."},
+    {"inputs": ["wrought-iron-bar", "stone-hammer"], "result": "hammered-iron-plate"},
+    {"inputs": ["wrought-iron-bar", "workbench"], "result": "rough-fitting"},
+    {"inputs": ["hammered-iron-plate", "rough-fitting"], "result": "boiler-shell"},
+    {"inputs": ["boiler-shell", "water"], "result": "steam-boiler", "hint": "The boiler needs an iron shell and its working fluid."},
+    {"inputs": ["wrought-iron-bar", "copper-sheet"], "result": "piston-blank"},
+    {"inputs": ["piston-blank", "workbench"], "result": "piston-assembly"},
+    {"inputs": ["steam-boiler", "piston-assembly"], "result": "stationary-steam-engine", "hint": "Pair the source of steam with the part it can move."},
+    {"inputs": ["stationary-steam-engine", "wrought-iron-bar"], "result": "rolling-mill", "hint": "Use the engine to drive rollers built from iron."},
+    {"inputs": ["stationary-steam-engine", "stone-hammer"], "result": "steam-hammer"},
+    {"inputs": ["stationary-steam-engine", "piston-assembly"], "result": "powered-lathe", "hint": "Put the piston assembly to work in a machine that shapes metal."}
+  ]},
+  {title: "The Steam District", goal: "steam-manifold", starters: ["leather", "iron-sand", "water", "graphite", "rubber"], imports: ["firebrick", "rolling-mill", "wrought-iron-bar", "powered-lathe", "steam-boiler", "coke", "iron-smelter"], commission: "first-shift", recipes: [
+    {"inputs": ["firebrick", "rolling-mill"], "result": "refractory-mill-bed"},
+    {"inputs": ["rolling-mill", "wrought-iron-bar"], "result": "rolled-iron-plate"},
+    {"inputs": ["powered-lathe", "graphite"], "result": "graphite-chuck"},
+    {"inputs": ["powered-lathe", "wrought-iron-bar"], "result": "precision-fitting"},
+    {"inputs": ["rolled-iron-plate", "precision-fitting"], "result": "valve-body"},
+    {"inputs": ["valve-body", "steam-boiler"], "result": "steam-manifold", "hint": "A fitted valve can distribute steam from the boiler."},
+    {"inputs": ["graphite", "rolled-iron-plate"], "result": "graphite-coated-plate"},
+    {"inputs": ["rubber", "precision-fitting"], "result": "sealed-fitting"},
+    {"inputs": ["steam-manifold", "rolled-iron-plate"], "result": "steam-press"},
+    {"inputs": ["steam-press", "rolled-iron-plate"], "result": "pressed-panel"},
+    {"inputs": ["steam-press", "leather"], "result": "drive-gasket"},
+    {"inputs": ["steam-press", "rubber"], "result": "rubber-gasket"},
+    {"inputs": ["precision-fitting", "leather"], "result": "packed-joint"},
+    {"inputs": ["steam-manifold", "packed-joint"], "result": "branch-pipe"},
+    {"inputs": ["branch-pipe", "sealed-fitting"], "result": "regulated-outlet"},
+    {"inputs": ["graphite", "water"], "result": "graphite-slurry"},
+    {"inputs": ["graphite-slurry", "powered-lathe"], "result": "lubricated-chuck"},
+    {"inputs": ["iron-sand", "coke"], "result": "iron-sand-charge"},
+    {"inputs": ["iron-smelter", "iron-sand-charge"], "result": "sand-iron"},
+    {"inputs": ["sand-iron", "rolling-mill"], "result": "track-blank"}
+  ]},
+  {title: "The Steelworks", goal: "steel-converter", starters: ["hematite", "dolomite", "scrap-iron", "air", "water", "graphite"], imports: ["stone-hammer", "kiln", "iron-smelter", "steam-manifold", "pig-iron", "rolling-mill", "steam-press", "powered-lathe", "firebrick"], commission: "district-shift", recipes: [
+    {"inputs": ["hematite", "stone-hammer"], "result": "crushed-hematite"},
+    {"inputs": ["crushed-hematite", "water"], "result": "washed-hematite"},
+    {"inputs": ["dolomite", "kiln"], "result": "dolomite-refractory"},
+    {"inputs": ["dolomite-refractory", "iron-smelter"], "result": "converter-lining"},
+    {"inputs": ["converter-lining", "steam-manifold"], "result": "air-blast-vessel"},
+    {"inputs": ["air-blast-vessel", "air"], "result": "steel-converter", "hint": "The vessel needs a blast of air to refine iron."},
+    {"inputs": ["pig-iron", "steel-converter"], "result": "mild-steel-ingot"},
+    {"inputs": ["scrap-iron", "steel-converter"], "result": "reclaimed-steel"},
+    {"inputs": ["mild-steel-ingot", "rolling-mill"], "result": "steel-plate"},
+    {"inputs": ["steel-plate", "steam-press"], "result": "pressed-steel-blank"},
+    {"inputs": ["mild-steel-ingot", "powered-lathe"], "result": "steel-shaft"},
+    {"inputs": ["steel-shaft", "water"], "result": "cooled-shaft"},
+    {"inputs": ["steel-plate", "water"], "result": "washed-steel"},
+    {"inputs": ["washed-steel", "graphite"], "result": "marked-steel"},
+    {"inputs": ["dolomite", "washed-hematite"], "result": "sinter-charge"},
+    {"inputs": ["sinter-charge", "iron-smelter"], "result": "sinter-cake"},
+    {"inputs": ["reclaimed-steel", "rolling-mill"], "result": "reclaimed-strip"},
+    {"inputs": ["reclaimed-strip", "steam-press"], "result": "pressed-strap"},
+    {"inputs": ["pressed-strap", "steel-shaft"], "result": "reinforced-axle"},
+    {"inputs": ["steel-plate", "firebrick"], "result": "heat-shield"}
+  ]},
+  {title: "The Rail Foundry", goal: "rail-mill", starters: ["ballast-stone", "oak-sleeper", "sand", "grease"], imports: ["steel-plate", "stone-hammer", "mild-steel-ingot", "steam-hammer", "rolling-mill", "powered-lathe", "steel-shaft", "reclaimed-strip"], recipes: [
+    {"inputs": ["steel-plate", "stone-hammer"], "result": "peened-plate"},
+    {"inputs": ["mild-steel-ingot", "steam-hammer"], "result": "rail-bloom"},
+    {"inputs": ["rail-bloom", "rolling-mill"], "result": "rail-profile"},
+    {"inputs": ["rail-profile", "powered-lathe"], "result": "profiled-roller"},
+    {"inputs": ["profiled-roller", "rolling-mill"], "result": "rail-mill", "hint": "Fit a shaped roller to the mill."},
+    {"inputs": ["rail-mill", "mild-steel-ingot"], "result": "steel-rail"},
+    {"inputs": ["steel-rail", "oak-sleeper"], "result": "track-section"},
+    {"inputs": ["ballast-stone", "stone-hammer"], "result": "graded-ballast"},
+    {"inputs": ["track-section", "graded-ballast"], "result": "ballasted-track"},
+    {"inputs": ["steel-plate", "steam-hammer"], "result": "rolled-fishplate"},
+    {"inputs": ["rolled-fishplate", "steel-rail"], "result": "jointed-rail"},
+    {"inputs": ["steel-rail", "steel-shaft"], "result": "switch-tongue"},
+    {"inputs": ["switch-tongue", "oak-sleeper"], "result": "turnout-frame"},
+    {"inputs": ["jointed-rail", "grease"], "result": "greased-joint"},
+    {"inputs": ["turnout-frame", "greased-joint"], "result": "rail-turnout"},
+    {"inputs": ["grease", "steel-shaft"], "result": "axle-bearing"},
+    {"inputs": ["rail-mill", "reclaimed-strip"], "result": "trial-strip"},
+    {"inputs": ["sand", "graded-ballast"], "result": "track-bedding"},
+    {"inputs": ["track-bedding", "oak-sleeper"], "result": "sleeper-bed"},
+    {"inputs": ["rail-turnout", "sleeper-bed"], "result": "passing-loop"}
+  ]},
+  {title: "The First Railway", goal: "steam-locomotive", starters: ["leather", "oak-beam", "coal", "water", "cotton-rope"], imports: ["steel-shaft", "steam-hammer", "powered-lathe", "axle-bearing", "steel-plate", "stationary-steam-engine", "steel-rail"], order: "corridor", recipes: [
+    {"inputs": ["steel-shaft", "steam-hammer"], "result": "wheel-blank"},
+    {"inputs": ["wheel-blank", "powered-lathe"], "result": "flanged-wheel"},
+    {"inputs": ["flanged-wheel", "axle-bearing"], "result": "wheelset"},
+    {"inputs": ["steel-plate", "oak-beam"], "result": "chassis-frame"},
+    {"inputs": ["chassis-frame", "wheelset"], "result": "rolling-chassis"},
+    {"inputs": ["rolling-chassis", "stationary-steam-engine"], "result": "steam-locomotive", "hint": "A steam engine can drive a chassis that already rolls."},
+    {"inputs": ["steam-locomotive", "coal"], "result": "fueled-locomotive"},
+    {"inputs": ["steel-rail", "wheelset"], "result": "wheel-gauge"},
+    {"inputs": ["wheel-gauge", "steel-plate"], "result": "gauge-standard"},
+    {"inputs": ["steel-plate", "leather"], "result": "brake-shoe"},
+    {"inputs": ["brake-shoe", "rolling-chassis"], "result": "braked-chassis"},
+    {"inputs": ["oak-beam", "wheelset"], "result": "goods-wagon"},
+    {"inputs": ["goods-wagon", "cotton-rope"], "result": "secured-wagon"},
+    {"inputs": ["secured-wagon", "steam-locomotive"], "result": "freight-train"},
+    {"inputs": ["goods-wagon", "steel-plate"], "result": "flat-wagon"},
+    {"inputs": ["flat-wagon", "water"], "result": "water-wagon"},
+    {"inputs": ["steam-locomotive", "water-wagon"], "result": "tender-locomotive"},
+    {"inputs": ["steel-shaft", "leather"], "result": "flexible-coupling"},
+    {"inputs": ["flexible-coupling", "goods-wagon"], "result": "coupled-wagons"},
+    {"inputs": ["coupled-wagons", "brake-shoe"], "result": "guard-van"}
+  ]},
+  {title: "The Marshalling Yard", goal: "signal-box", starters: ["lamp-oil", "glass-sheet", "wire", "oak-post", "red-pigment", "grease"], imports: ["steel-shaft", "steel-plate", "gauge-standard", "steel-rail", "axle-bearing", "wheelset", "steam-locomotive"], requiresOrder: "corridor", order: "running-gear", recipes: [
+    {"inputs": ["lamp-oil", "glass-sheet"], "result": "signal-lantern"},
+    {"inputs": ["signal-lantern", "red-pigment"], "result": "red-signal-lamp"},
+    {"inputs": ["oak-post", "steel-shaft"], "result": "signal-mast"},
+    {"inputs": ["steel-plate", "wire"], "result": "relay-frame"},
+    {"inputs": ["relay-frame", "gauge-standard"], "result": "track-relay"},
+    {"inputs": ["track-relay", "signal-mast"], "result": "signal-box", "hint": "Pair the track relay with the signal it controls."},
+    {"inputs": ["signal-box", "red-signal-lamp"], "result": "stop-signal"},
+    {"inputs": ["signal-box", "signal-lantern"], "result": "clear-signal"},
+    {"inputs": ["oak-post", "signal-lantern"], "result": "platform-lamp"},
+    {"inputs": ["steel-rail", "wire"], "result": "track-circuit"},
+    {"inputs": ["track-circuit", "track-relay"], "result": "block-indicator"},
+    {"inputs": ["block-indicator", "signal-box"], "result": "block-system"},
+    {"inputs": ["red-pigment", "steel-plate"], "result": "stop-board"},
+    {"inputs": ["stop-board", "clear-signal"], "result": "yard-signal-pair"},
+    {"inputs": ["axle-bearing", "grease"], "result": "lubricated-bearing"},
+    {"inputs": ["wheelset", "gauge-standard"], "result": "inspected-wheelset"},
+    {"inputs": ["glass-sheet", "steel-plate"], "result": "signal-window"},
+    {"inputs": ["signal-window", "signal-lantern"], "result": "weatherproof-lamp"},
+    {"inputs": ["block-system", "steam-locomotive"], "result": "scheduled-freight"},
+    {"inputs": ["scheduled-freight", "inspected-wheelset"], "result": "certified-freight"}
+  ]},
+  {title: "The Trade Network", goal: "freight-exchange", starters: ["ledger-book", "ink", "timber", "canvas", "brass-tag"], imports: ["signal-box", "steel-plate", "wheelset", "steel-rail", "steam-locomotive"], requiresOrder: "running-gear", order: "market-opening", recipes: [
+    {"inputs": ["ledger-book", "ink"], "result": "freight-ledger"},
+    {"inputs": ["freight-ledger", "brass-tag"], "result": "tagged-manifest"},
+    {"inputs": ["canvas", "timber"], "result": "freight-crate"},
+    {"inputs": ["freight-crate", "brass-tag"], "result": "tagged-crate"},
+    {"inputs": ["tagged-crate", "tagged-manifest"], "result": "consigned-freight"},
+    {"inputs": ["signal-box", "freight-ledger"], "result": "dispatch-office"},
+    {"inputs": ["dispatch-office", "consigned-freight"], "result": "freight-exchange", "hint": "Combine a place to schedule wagons with freight ready for trade."},
+    {"inputs": ["freight-exchange", "tagged-manifest"], "result": "trade-contract"},
+    {"inputs": ["trade-contract", "ledger-book"], "result": "rate-book"},
+    {"inputs": ["trade-contract", "brass-tag"], "result": "trade-token"},
+    {"inputs": ["steel-plate", "freight-crate"], "result": "steel-shipment"},
+    {"inputs": ["wheelset", "freight-crate"], "result": "wheelset-shipment"},
+    {"inputs": ["canvas", "steel-plate"], "result": "covered-steel-bundle"},
+    {"inputs": ["canvas", "wheelset"], "result": "protected-running-gear"},
+    {"inputs": ["timber", "steel-rail"], "result": "rail-rack"},
+    {"inputs": ["rail-rack", "tagged-crate"], "result": "consolidated-load"},
+    {"inputs": ["consolidated-load", "steam-locomotive"], "result": "express-freight"},
+    {"inputs": ["ink", "brass-tag"], "result": "inventory-label"},
+    {"inputs": ["inventory-label", "rate-book"], "result": "stock-account"},
+    {"inputs": ["stock-account", "freight-exchange"], "result": "merchant-register"}
+  ]}
+];
+const definitions = {
+  "clay": ["Clay", "ingredient"],
+  "water": ["Water", "ingredient"],
+  "mold": ["Brick Mold", "tool"],
+  "sand": ["Sand", "ingredient"],
+  "wet": ["Wet Clay", "project"],
+  "unfired": ["Unfired Brick", "project"],
+  "mortar": ["Clay Mortar", "ingredient"],
+  "kiln": ["Kiln", "tool"],
+  "stack": ["Dry Brick Stack", "project"],
+  "grog-mix": ["Grog Mix", "project"],
+  "wet-sand": ["Wet Sand", "project"],
+  "clay-slip": ["Clay Slip", "project"],
+  "sand-form": ["Sand Form", "project"],
+  "slip-coated-brick": ["Slip-Coated Brick", "project"],
+  "fired-brick": ["Fired Brick", "ingredient"],
+  "slip-faced-brick": ["Slip-Faced Brick", "project"],
+  "fired-brick-stack": ["Fired Brick Stack", "project"],
+  "fired-grog": ["Fired Grog", "project"],
+  "grog-clay": ["Grog Clay", "project"],
+  "heatproof-blank": ["Heatproof Blank", "project"],
+  "kiln-tile": ["Kiln Tile", "ingredient"],
+  "sand-cast-clay-dish": ["Sand-Cast Clay Dish", "project"],
+  "fired-clay-dish": ["Fired Clay Dish", "project"],
+  "brick-wall": ["Brick Wall", "project"],
+  "limestone": ["Limestone", "ingredient"],
+  "soda-ash": ["Soda Ash", "ingredient"],
+  "reed": ["Reed", "ingredient"],
+  "limestone-slurry": ["Limestone Slurry", "project"],
+  "soda-solution": ["Soda Solution", "project"],
+  "screened-sand": ["Screened Sand", "project"],
+  "fluxed-sand": ["Fluxed Sand", "project"],
+  "glass-batch": ["Glass Batch", "ingredient"],
+  "furnace-mortar": ["Furnace Mortar", "project"],
+  "quicklime": ["Quicklime", "project"],
+  "slaked-lime": ["Slaked Lime", "project"],
+  "lime-plaster": ["Lime Plaster", "project"],
+  "lime-coated-tile": ["Lime-Coated Tile", "project"],
+  "glass-furnace": ["Glass Furnace", "tool"],
+  "glass": ["Glass", "ingredient"],
+  "plastered-brick": ["Plastered Brick", "project"],
+  "cracked-glass": ["Cracked Glass", "project"],
+  "frosted-glass": ["Frosted Glass", "project"],
+  "recycled-glass": ["Recycled Glass", "project"],
+  "glass-bead": ["Glass Bead", "project"],
+  "bead-blank": ["Bead Blank", "project"],
+  "reed-formed-bead": ["Reed-Formed Bead", "project"],
+  "frosted-window-panel": ["Frosted Window Panel", "project"],
+  "copper-ore": ["Copper Ore", "ingredient"],
+  "charcoal": ["Charcoal", "ingredient"],
+  "stone": ["Stone", "ingredient"],
+  "wood": ["Wood", "ingredient"],
+  "stone-hammer": ["Stone Hammer", "tool"],
+  "crushed-copper-ore": ["Crushed Copper Ore", "project"],
+  "washed-copper-ore": ["Washed Copper Ore", "project"],
+  "copper-charge": ["Copper Charge", "project"],
+  "copper-ingot": ["Copper Ingot", "ingredient"],
+  "copper-sheet": ["Copper Sheet", "ingredient"],
+  "copper-edged-handle": ["Copper-Edged Handle", "project"],
+  "rinsed-copper": ["Rinsed Copper", "project"],
+  "annealed-copper": ["Annealed Copper", "project"],
+  "copper-bowl": ["Copper Bowl", "project"],
+  "forge-hearth": ["Forge Hearth", "project"],
+  "lined-hearth": ["Lined Hearth", "project"],
+  "forge": ["Forge", "tool"],
+  "molten-copper": ["Molten Copper", "project"],
+  "cast-copper-blank": ["Cast Copper Blank", "project"],
+  "copper-rivets": ["Copper Rivets", "project"],
+  "riveted-copper-tray": ["Riveted Copper Tray", "project"],
+  "coal-scoop": ["Coal Scoop", "project"],
+  "torch-blank": ["Torch Blank", "project"],
+  "lit-torch": ["Lit Torch", "project"],
+  "tree-resin": ["Tree Resin", "ingredient"],
+  "flax": ["Flax", "ingredient"],
+  "copper-tool-blank": ["Copper Tool Blank", "project"],
+  "sharpened-copper-edge": ["Sharpened Copper Edge", "project"],
+  "drawknife": ["Drawknife", "tool"],
+  "planed-board": ["Planed Board", "ingredient"],
+  "resinous-wood": ["Resinous Wood", "project"],
+  "resin-shavings": ["Resin Shavings", "project"],
+  "sealed-board": ["Sealed Board", "project"],
+  "wooden-pegs": ["Wooden Pegs", "project"],
+  "pegged-frame": ["Pegged Frame", "project"],
+  "workbench": ["Workbench", "tool"],
+  "fitted-panel": ["Fitted Panel", "project"],
+  "peg-joinery": ["Peg Joinery", "project"],
+  "wooden-crate": ["Wooden Crate", "project"],
+  "stripped-flax": ["Stripped Flax", "project"],
+  "flax-fiber": ["Flax Fiber", "ingredient"],
+  "resin-cord": ["Resin Cord", "project"],
+  "peg-trellis": ["Peg Trellis", "project"],
+  "copper-corner-brackets": ["Copper Corner Brackets", "project"],
+  "reinforced-crate": ["Reinforced Crate", "project"],
+  "wooden-tray": ["Wooden Tray", "project"],
+  "wool": ["Wool", "ingredient"],
+  "oak-beam": ["Oak Beam", "ingredient"],
+  "soaked-flax": ["Soaked Flax", "project"],
+  "softened-flax": ["Softened Flax", "project"],
+  "combed-flax": ["Combed Flax", "project"],
+  "flax-distaff": ["Flax Distaff", "project"],
+  "spindle-blank": ["Spindle Blank", "project"],
+  "drop-spindle": ["Drop Spindle", "tool"],
+  "linen-thread": ["Linen Thread", "ingredient"],
+  "wool-yarn": ["Wool Yarn", "ingredient"],
+  "loom-frame": ["Loom Frame", "project"],
+  "warped-frame": ["Warped Frame", "project"],
+  "loom": ["Loom", "tool"],
+  "linen-cloth": ["Linen Cloth", "ingredient"],
+  "wool-cloth": ["Wool Cloth", "project"],
+  "mixed-yarn": ["Mixed Yarn", "project"],
+  "linsey-cloth": ["Linsey Cloth", "project"],
+  "washed-linen": ["Washed Linen", "project"],
+  "folded-linen": ["Folded Linen", "project"],
+  "wet-wool": ["Wet Wool", "project"],
+  "felt-pad": ["Felt Pad", "project"],
+  "quilted-pad": ["Quilted Pad", "project"],
+  "starch": ["Starch", "ingredient"],
+  "warm-water": ["Warm Water", "ingredient"],
+  "hemp-thread": ["Hemp Thread", "ingredient"],
+  "hardwood-beam": ["Hardwood Beam", "ingredient"],
+  "brass-rod": ["Brass Rod", "ingredient"],
+  "wood-chips": ["Wood Chips", "project"],
+  "soaked-chips": ["Soaked Chips", "project"],
+  "wood-pulp": ["Wood Pulp", "project"],
+  "soaked-rag": ["Soaked Rag", "project"],
+  "rag-pulp": ["Rag Pulp", "project"],
+  "mixed-pulp": ["Mixed Pulp", "ingredient"],
+  "screen-mesh": ["Screen Mesh", "project"],
+  "paper-screen": ["Paper Screen", "tool"],
+  "wet-paper": ["Wet Paper", "project"],
+  "wet-rag-paper": ["Wet Rag Paper", "project"],
+  "press-frame": ["Press Frame", "project"],
+  "press-screw-blank": ["Press Screw Blank", "project"],
+  "paper-press": ["Paper Press", "tool"],
+  "paper": ["Paper", "ingredient"],
+  "rag-paper": ["Rag Paper", "project"],
+  "starch-size": ["Starch Size", "project"],
+  "sized-paper": ["Sized Paper", "project"],
+  "burnished-paper": ["Burnished Paper", "project"],
+  "sewn-booklet": ["Sewn Booklet", "project"],
+  "bound-notebook": ["Bound Notebook", "project"],
+  "madder-root": ["Madder Root", "ingredient"],
+  "indigo-leaf": ["Indigo Leaf", "ingredient"],
+  "alum": ["Alum", "ingredient"],
+  "cedar-slat": ["Cedar Slat", "ingredient"],
+  "crushed-madder": ["Crushed Madder", "project"],
+  "madder-extract": ["Madder Extract", "project"],
+  "soaked-indigo": ["Soaked Indigo", "project"],
+  "indigo-mash": ["Indigo Mash", "project"],
+  "alum-bath": ["Alum Bath", "project"],
+  "mordanted-linen": ["Mordanted Linen", "project"],
+  "vat-staves": ["Vat Staves", "project"],
+  "copper-hoop": ["Copper Hoop", "project"],
+  "dye-vat": ["Dye Vat", "tool"],
+  "madder-dye": ["Madder Dye", "ingredient"],
+  "indigo-dye": ["Indigo Dye", "ingredient"],
+  "red-linen": ["Red Linen", "project"],
+  "blue-linen": ["Blue Linen", "project"],
+  "red-yarn": ["Red Yarn", "project"],
+  "blue-yarn": ["Blue Yarn", "project"],
+  "two-color-yarn": ["Two-Color Yarn", "project"],
+  "striped-cloth": ["Striped Cloth", "project"],
+  "rose-pulp": ["Rose Pulp", "project"],
+  "blue-paper": ["Blue Paper", "project"],
+  "reversible-cloth": ["Reversible Cloth", "project"],
+  "emery": ["Emery", "ingredient"],
+  "oak-plank": ["Oak Plank", "ingredient"],
+  "copper-disc": ["Copper Disc", "ingredient"],
+  "softened-glass": ["Softened Glass", "project"],
+  "rough-lens-blank": ["Rough Lens Blank", "project"],
+  "abrasive-slurry": ["Abrasive Slurry", "project"],
+  "grinder-base": ["Grinder Base", "project"],
+  "grinding-cup": ["Grinding Cup", "project"],
+  "lens-grinder": ["Lens Grinder", "tool"],
+  "ground-lens": ["Ground Lens", "project"],
+  "polished-lens": ["Polished Lens", "ingredient"],
+  "hand-magnifier": ["Hand Magnifier", "project"],
+  "framed-pane": ["Framed Pane", "project"],
+  "remelted-batch": ["Remelted Batch", "project"],
+  "translucent-paper": ["Translucent Paper", "project"],
+  "focus-screen": ["Focus Screen", "project"],
+  "flat-glass-disc": ["Flat Glass Disc", "project"],
+  "inspection-window": ["Inspection Window", "project"],
+  "frosted-disc": ["Frosted Disc", "project"],
+  "light-diffuser": ["Light Diffuser", "project"],
+  "reading-loupe": ["Reading Loupe", "project"],
+  "image-viewer": ["Image Viewer", "project"],
+  "viewing-box": ["Viewing Box", "project"],
+  "linseed-oil": ["Linseed Oil", "ingredient"],
+  "pine-slat": ["Pine Slat", "ingredient"],
+  "basswood": ["Basswood", "ingredient"],
+  "timber": ["Timber", "ingredient"],
+  "iron-slab": ["Iron Slab", "ingredient"],
+  "charcoal-powder": ["Charcoal Powder", "project"],
+  "black-ink": ["Black Ink", "ingredient"],
+  "blue-printing-ink": ["Blue Printing Ink", "project"],
+  "type-tray": ["Type Tray", "project"],
+  "printing-block": ["Printing Block", "project"],
+  "inked-block": ["Inked Block", "project"],
+  "block-print": ["Block Print", "project"],
+  "press-bed": ["Press Bed", "project"],
+  "press-platen": ["Press Platen", "project"],
+  "printing-press": ["Printing Press", "tool"],
+  "inked-press": ["Inked Press", "project"],
+  "printed-sheet": ["Printed Sheet", "ingredient"],
+  "printed-booklet": ["Printed Booklet", "project"],
+  "pressed-booklet": ["Pressed Booklet", "project"],
+  "proofed-print": ["Proofed Print", "project"],
+  "red-printing-ink": ["Red Printing Ink", "project"],
+  "blue-inked-block": ["Blue Inked Block", "project"],
+  "blue-block-print": ["Blue Block Print", "project"],
+  "weighted-type-tray": ["Weighted Type Tray", "project"],
+  "cloth-backed-print": ["Cloth-Backed Print", "project"],
+  "oak-log": ["Oak Log", "ingredient"],
+  "oak-board": ["Oak Board", "ingredient"],
+  "leather": ["Leather", "ingredient"],
+  "bronze": ["Bronze", "ingredient"],
+  "wheel-hub": ["Wheel Hub", "project"],
+  "wheel-paddles": ["Wheel Paddles", "project"],
+  "paddle-wheel": ["Paddle Wheel", "project"],
+  "leather-belt": ["Leather Belt", "project"],
+  "bronze-bearing": ["Bronze Bearing", "project"],
+  "braced-hub": ["Braced Hub", "project"],
+  "axled-wheel": ["Axled Wheel", "project"],
+  "stone-channel": ["Stone Channel", "project"],
+  "millrace": ["Millrace", "project"],
+  "waterwheel": ["Waterwheel", "tool"],
+  "belt-drive": ["Belt Drive", "project"],
+  "water-powered-paper-press": ["Water-Powered Paper Press", "project"],
+  "water-powered-loom": ["Water-Powered Loom", "project"],
+  "water-powered-printing-press": ["Water-Powered Printing Press", "project"],
+  "inked-mill-press": ["Inked Mill Press", "project"],
+  "millstone-blank": ["Millstone Blank", "project"],
+  "trued-millstone": ["Trued Millstone", "project"],
+  "working-mill": ["Working Mill", "project"],
+  "milled-charcoal": ["Milled Charcoal", "project"],
+  "overprinted-sheet": ["Overprinted Sheet", "project"],
+  "iron-ore": ["Iron Ore", "ingredient"],
+  "coal": ["Coal", "ingredient"],
+  "fireclay": ["Fireclay", "ingredient"],
+  "coke": ["Coke", "ingredient"],
+  "firebrick": ["Firebrick", "ingredient"],
+  "hearth-charge": ["Hearth Charge", "project"],
+  "iron-smelter": ["Iron Smelter", "tool"],
+  "crushed-iron-ore": ["Crushed Iron Ore", "project"],
+  "fluxed-iron-charge": ["Fluxed Iron Charge", "project"],
+  "pig-iron": ["Pig Iron", "ingredient"],
+  "smelter-slag": ["Smelter Slag", "project"],
+  "slag-aggregate": ["Slag Aggregate", "project"],
+  "wrought-iron-bar": ["Wrought Iron Bar", "ingredient"],
+  "hammered-iron-plate": ["Hammered Iron Plate", "project"],
+  "rough-fitting": ["Rough Fitting", "project"],
+  "boiler-shell": ["Boiler Shell", "project"],
+  "steam-boiler": ["Steam Boiler", "ingredient"],
+  "piston-blank": ["Piston Blank", "project"],
+  "piston-assembly": ["Piston Assembly", "ingredient"],
+  "stationary-steam-engine": ["Stationary Steam Engine", "tool"],
+  "rolling-mill": ["Rolling Mill", "tool"],
+  "steam-hammer": ["Steam Hammer", "tool"],
+  "powered-lathe": ["Powered Lathe", "tool"],
+  "iron-sand": ["Iron Sand", "ingredient"],
+  "graphite": ["Graphite", "ingredient"],
+  "rubber": ["Rubber", "ingredient"],
+  "refractory-mill-bed": ["Refractory Mill Bed", "project"],
+  "rolled-iron-plate": ["Rolled Iron Plate", "ingredient"],
+  "graphite-chuck": ["Graphite Chuck", "project"],
+  "precision-fitting": ["Precision Fitting", "ingredient"],
+  "valve-body": ["Valve Body", "ingredient"],
+  "steam-manifold": ["Steam Manifold", "tool"],
+  "graphite-coated-plate": ["Graphite-Coated Plate", "project"],
+  "sealed-fitting": ["Sealed Fitting", "project"],
+  "steam-press": ["Steam Press", "tool"],
+  "pressed-panel": ["Pressed Panel", "ingredient"],
+  "drive-gasket": ["Drive Gasket", "project"],
+  "rubber-gasket": ["Rubber Gasket", "project"],
+  "packed-joint": ["Packed Joint", "project"],
+  "branch-pipe": ["Branch Pipe", "project"],
+  "regulated-outlet": ["Regulated Outlet", "project"],
+  "graphite-slurry": ["Graphite Slurry", "project"],
+  "lubricated-chuck": ["Lubricated Chuck", "project"],
+  "iron-sand-charge": ["Iron Sand Charge", "project"],
+  "sand-iron": ["Sand Iron", "project"],
+  "track-blank": ["Track Blank", "project"],
+  "hematite": ["Hematite", "ingredient"],
+  "dolomite": ["Dolomite", "ingredient"],
+  "scrap-iron": ["Scrap Iron", "ingredient"],
+  "air": ["Air", "ingredient"],
+  "crushed-hematite": ["Crushed Hematite", "project"],
+  "washed-hematite": ["Washed Hematite", "project"],
+  "dolomite-refractory": ["Dolomite Refractory", "project"],
+  "converter-lining": ["Converter Lining", "project"],
+  "air-blast-vessel": ["Air Blast Vessel", "project"],
+  "steel-converter": ["Steel Converter", "tool"],
+  "mild-steel-ingot": ["Mild Steel Ingot", "ingredient"],
+  "reclaimed-steel": ["Reclaimed Steel", "project"],
+  "steel-plate": ["Steel Plate", "ingredient"],
+  "pressed-steel-blank": ["Pressed Steel Blank", "project"],
+  "steel-shaft": ["Steel Shaft", "ingredient"],
+  "cooled-shaft": ["Cooled Shaft", "project"],
+  "washed-steel": ["Washed Steel", "project"],
+  "marked-steel": ["Marked Steel", "project"],
+  "sinter-charge": ["Sinter Charge", "project"],
+  "sinter-cake": ["Sinter Cake", "project"],
+  "reclaimed-strip": ["Reclaimed Strip", "ingredient"],
+  "pressed-strap": ["Pressed Strap", "project"],
+  "reinforced-axle": ["Reinforced Axle", "project"],
+  "heat-shield": ["Heat Shield", "project"],
+  "ballast-stone": ["Ballast Stone", "ingredient"],
+  "oak-sleeper": ["Oak Sleeper", "ingredient"],
+  "grease": ["Grease", "ingredient"],
+  "peened-plate": ["Peened Plate", "project"],
+  "rail-bloom": ["Rail Bloom", "project"],
+  "rail-profile": ["Rail Profile", "project"],
+  "profiled-roller": ["Profiled Roller", "project"],
+  "rail-mill": ["Rail Mill", "tool"],
+  "steel-rail": ["Steel Rail", "ingredient"],
+  "track-section": ["Track Section", "project"],
+  "graded-ballast": ["Graded Ballast", "project"],
+  "ballasted-track": ["Ballasted Track", "project"],
+  "rolled-fishplate": ["Rolled Fishplate", "project"],
+  "jointed-rail": ["Jointed Rail", "project"],
+  "switch-tongue": ["Switch Tongue", "project"],
+  "turnout-frame": ["Turnout Frame", "project"],
+  "greased-joint": ["Greased Joint", "project"],
+  "rail-turnout": ["Rail Turnout", "project"],
+  "axle-bearing": ["Axle Bearing", "ingredient"],
+  "trial-strip": ["Trial Strip", "project"],
+  "track-bedding": ["Track Bedding", "project"],
+  "sleeper-bed": ["Sleeper Bed", "project"],
+  "passing-loop": ["Passing Loop", "project"],
+  "cotton-rope": ["Cotton Rope", "ingredient"],
+  "wheel-blank": ["Wheel Blank", "project"],
+  "flanged-wheel": ["Flanged Wheel", "project"],
+  "wheelset": ["Wheelset", "ingredient"],
+  "chassis-frame": ["Chassis Frame", "project"],
+  "rolling-chassis": ["Rolling Chassis", "project"],
+  "steam-locomotive": ["Steam Locomotive", "tool"],
+  "fueled-locomotive": ["Fueled Locomotive", "project"],
+  "wheel-gauge": ["Wheel Gauge", "project"],
+  "gauge-standard": ["Gauge Standard", "ingredient"],
+  "brake-shoe": ["Brake Shoe", "project"],
+  "braked-chassis": ["Braked Chassis", "project"],
+  "goods-wagon": ["Goods Wagon", "project"],
+  "secured-wagon": ["Secured Wagon", "project"],
+  "freight-train": ["Freight Train", "project"],
+  "flat-wagon": ["Flat Wagon", "project"],
+  "water-wagon": ["Water Wagon", "project"],
+  "tender-locomotive": ["Tender Locomotive", "project"],
+  "flexible-coupling": ["Flexible Coupling", "project"],
+  "coupled-wagons": ["Coupled Wagons", "project"],
+  "guard-van": ["Guard Van", "project"],
+  "lamp-oil": ["Lamp Oil", "ingredient"],
+  "glass-sheet": ["Glass Sheet", "ingredient"],
+  "wire": ["Wire", "ingredient"],
+  "oak-post": ["Oak Post", "ingredient"],
+  "red-pigment": ["Red Pigment", "ingredient"],
+  "signal-lantern": ["Signal Lantern", "project"],
+  "red-signal-lamp": ["Red Signal Lamp", "project"],
+  "signal-mast": ["Signal Mast", "project"],
+  "relay-frame": ["Relay Frame", "project"],
+  "track-relay": ["Track Relay", "project"],
+  "signal-box": ["Signal Box", "tool"],
+  "stop-signal": ["Stop Signal", "project"],
+  "clear-signal": ["Clear Signal", "project"],
+  "platform-lamp": ["Platform Lamp", "project"],
+  "track-circuit": ["Track Circuit", "project"],
+  "block-indicator": ["Block Indicator", "project"],
+  "block-system": ["Block System", "project"],
+  "stop-board": ["Stop Board", "project"],
+  "yard-signal-pair": ["Yard Signal Pair", "project"],
+  "lubricated-bearing": ["Lubricated Bearing", "project"],
+  "inspected-wheelset": ["Inspected Wheelset", "project"],
+  "signal-window": ["Signal Window", "project"],
+  "weatherproof-lamp": ["Weatherproof Lamp", "project"],
+  "scheduled-freight": ["Scheduled Freight", "project"],
+  "certified-freight": ["Certified Freight", "project"],
+  "ledger-book": ["Ledger Book", "ingredient"],
+  "ink": ["Ink", "ingredient"],
+  "canvas": ["Canvas", "ingredient"],
+  "brass-tag": ["Brass Tag", "ingredient"],
+  "freight-ledger": ["Freight Ledger", "project"],
+  "tagged-manifest": ["Tagged Manifest", "project"],
+  "freight-crate": ["Freight Crate", "project"],
+  "tagged-crate": ["Tagged Crate", "project"],
+  "consigned-freight": ["Consigned Freight", "project"],
+  "dispatch-office": ["Dispatch Office", "project"],
+  "freight-exchange": ["Freight Exchange", "tool"],
+  "trade-contract": ["Trade Contract", "project"],
+  "rate-book": ["Rate Book", "project"],
+  "trade-token": ["Trade Token", "project"],
+  "steel-shipment": ["Steel Shipment", "project"],
+  "wheelset-shipment": ["Wheelset Shipment", "project"],
+  "covered-steel-bundle": ["Covered Steel Bundle", "project"],
+  "protected-running-gear": ["Protected Running Gear", "project"],
+  "rail-rack": ["Rail Rack", "project"],
+  "consolidated-load": ["Consolidated Load", "project"],
+  "express-freight": ["Express Freight", "project"],
+  "inventory-label": ["Inventory Label", "project"],
+  "stock-account": ["Stock Account", "project"],
+  "merchant-register": ["Merchant Register", "project"]
+};
+const unlockSources = {
+  "mortar": 0,
+  "kiln": 0,
+  "fired-brick": 0,
+  "kiln-tile": 0,
+  "glass-batch": 1,
+  "glass-furnace": 1,
+  "glass": 1,
+  "stone-hammer": 2,
+  "copper-ingot": 2,
+  "copper-sheet": 2,
+  "forge": 2,
+  "drawknife": 3,
+  "planed-board": 3,
+  "workbench": 3,
+  "flax-fiber": 3,
+  "drop-spindle": 4,
+  "linen-thread": 4,
+  "wool-yarn": 4,
+  "loom": 4,
+  "linen-cloth": 4,
+  "mixed-pulp": 5,
+  "paper-screen": 5,
+  "paper-press": 5,
+  "paper": 5,
+  "dye-vat": 6,
+  "madder-dye": 6,
+  "indigo-dye": 6,
+  "lens-grinder": 7,
+  "polished-lens": 7,
+  "black-ink": 8,
+  "printing-press": 8,
+  "printed-sheet": 8,
+  "waterwheel": 9,
+  "coke": 10,
+  "firebrick": 10,
+  "iron-smelter": 10,
+  "pig-iron": 10,
+  "wrought-iron-bar": 10,
+  "steam-boiler": 10,
+  "piston-assembly": 10,
+  "stationary-steam-engine": 10,
+  "rolling-mill": 10,
+  "powered-lathe": 10,
+  "rolled-iron-plate": 11,
+  "precision-fitting": 11,
+  "valve-body": 11,
+  "steam-hammer": 10,
+  "steam-manifold": 11,
+  "steam-press": 11,
+  "pressed-panel": 11,
+  "steel-converter": 12,
+  "mild-steel-ingot": 12,
+  "steel-plate": 12,
+  "steel-shaft": 12,
+  "reclaimed-strip": 12,
+  "rail-mill": 13,
+  "steel-rail": 13,
+  "axle-bearing": 13,
+  "wheelset": 14,
+  "steam-locomotive": 14,
+  "gauge-standard": 14,
+  "signal-box": 15,
+  "freight-exchange": 16
+};
+const appearances = {
+  tool: ['⚒','#654732','#ffc58c'],
+  ingredient: ['◆','#3b5447','#cff4d7'],
+  project: ['▰','#3f4644','#dddacf']
+};
+for (const [id,[label,kind]] of Object.entries(definitions)) {
+  items[id] ??= [label,...appearances[kind]];
+}
+const storageKey = 'kilnworks-campaign-v2';
+const legacyKey = 'kilnworks-level-one-v1';
+const totalRecipes = levels.reduce((count,workshop)=>count+workshop.recipes.length,0);
+const progress = levels.map(() => ({unlocked:[], positions:{}}));
+const earned = new Set();
+let chapter = 0;
+let furthest = 0;
+let level = levels[chapter];
+let recipes = level.recipes;
+let unlocked = progress[chapter].unlocked;
+let positions = progress[chapter].positions;
+let remainingCounts = new Map();
+const byId = id => document.getElementById(id);
+const viewport = byId('viewport');
+const plane = byId('plane');
+const wires = byId('wires');
+const nodes = new Map();
+const lines = [];
+const view = {x:0,y:0,scale:1};
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+let selected = null;
+let gesture = null;
+let target = null;
+let suppressClick = false;
+
+function supplies(index) {
+  const workshop = levels[index];
+  return [...workshop.starters, ...workshop.imports.filter(id => earned.has(id))];
+}
+function readProgress(index, saved) {
+  const workshop = levels[index];
+  const state = progress[index];
+  const known = new Set(supplies(index));
+  for (const number of Array.isArray(saved?.unlocked) ? saved.unlocked : []) {
+    const recipe = workshop.recipes[number];
+    if (recipe && !state.unlocked.includes(number) && recipe.inputs.every(id => known.has(id))) {
+      state.unlocked.push(number);
+      known.add(recipe.result);
+      if (definitions[recipe.result][1] !== 'project') earned.add(recipe.result);
+    }
+  }
+  for (const id of known) {
+    const point = saved?.positions?.[id];
+    if (Number.isFinite(point?.x) && Number.isFinite(point?.y)) state.positions[id] = point;
+  }
+}
+function setup() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    if (saved) {
+      for (const id of Array.isArray(saved.earned) ? saved.earned : []) {
+        if (Object.hasOwn(unlockSources,id)) earned.add(id);
+      }
+      progress.forEach((_,index) => readProgress(index,saved.progress?.[index]));
+      if (Number.isInteger(saved.chapter)) chapter = saved.chapter;
+    } else {
+      readProgress(0,JSON.parse(localStorage.getItem(legacyKey)));
+    }
+  } catch {}
+  refreshFurthest();
+  chapter = Math.max(0,Math.min(furthest,chapter));
+}
+function refreshFurthest() {
+  furthest = 0;
+  while (furthest < levels.length-1 && earned.has(levels[furthest].goal)) {
+    const next = levels[furthest+1];
+    if (next.commission && !factory.steam.commissions.includes(next.commission)) break;
+    if (next.requiresOrder && !factory.rail.done.includes(next.requiresOrder)) break;
+    furthest++;
+  }
+}
+function save() {
+  try { localStorage.setItem(storageKey, JSON.stringify({chapter, earned:[...earned],progress})); } catch {}
+}
+function remaining(id) {
+  return remainingCounts.get(id) ?? 0;
+}
+function countConnections() {
+  remainingCounts = new Map();
+  recipes.forEach(({inputs}, index) => {
+    if (unlocked.includes(index)) return;
+    for (const id of inputs) remainingCounts.set(id,remaining(id)+1);
+  });
+}
+function message(text, tone = '') {
+  byId('status').textContent = text;
+  byId('status').dataset.tone = tone;
+}
+function icon(id) {
+  const [,symbol,color,ink] = items[id];
+  const span = document.createElement('span');
+  span.className = 'icon';
+  span.setAttribute('aria-hidden','true');
+  span.style.setProperty('--tile',color);
+  span.style.setProperty('--symbol',ink);
+  span.textContent = symbol;
+  return span;
+}
+function addNode(id, fresh = false) {
+  const [label] = items[id];
+  positions[id] ??= {x:0,y:0};
+  const node = document.createElement('button');
+  node.type = 'button';
+  node.className = 'node ' + definitions[id][1] + (fresh ? ' new' : '');
+  node.dataset.id = id;
+  const title = document.createElement('span');
+  title.className = 'node-name';
+  title.textContent = label;
+  const count = document.createElement('span');
+  count.className = 'remaining';
+  node.append(icon(id),title,count);
+  node.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') reveal(id);
+  });
+  node.addEventListener('click', () => {
+    if (suppressClick) return;
+    if (selected === id) {
+      select(null);
+      message('Choose two pieces to try a merge.');
+    } else if (selected) {
+      const first = selected;
+      select(null);
+      merge(first,id);
+    } else {
+      select(id);
+      message(label + ' selected. Choose a second piece.');
+    }
+  });
+  nodes.set(id,node);
+  plane.append(node);
+  place(id);
+}
+function select(id) {
+  if (selected) {
+    nodes.get(selected)?.classList.remove('selected');
+    nodes.get(selected)?.setAttribute('aria-pressed','false');
+  }
+  selected = id;
+  if (id) {
+    nodes.get(id).classList.add('selected');
+    nodes.get(id).setAttribute('aria-pressed','true');
+  }
+}
+function place(id) {
+  const point = positions[id];
+  const node = nodes.get(id);
+  node.style.left = point.x + 'px';
+  node.style.top = point.y + 'px';
+}
+function addLines(recipe) {
+  for (const id of recipe.inputs) {
+    const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+    wires.append(path);
+    lines.push({id, result:recipe.result, path});
+  }
+}
+function drawLines(time = 0) {
+  lines.forEach(({id,result,path},index) => {
+    const a = positions[id], b = positions[result];
+    const ra = remaining(id), rb = remaining(result);
+    const dx = b.x-a.x, dy = b.y-a.y, length = Math.hypot(dx,dy) || 1;
+    const nx = -dy/length, ny = dx/length;
+    const swing = motion.matches ? 0 : Math.sin(time/540+index)*7;
+    const bowA = ra ? Math.min(42,ra*16)+swing : 0;
+    const bowB = rb ? Math.min(42,rb*16)+swing : 0;
+    path.setAttribute('class','wire ' + (ra || rb ? 'active' : 'rigid'));
+    path.setAttribute('d', ra || rb
+      ? 'M ' + a.x + ' ' + a.y + ' C ' + (a.x+dx/3+nx*bowA) + ' ' + (a.y+dy/3+ny*bowA) + ', ' + (b.x-dx/3+nx*bowB) + ' ' + (b.y-dy/3+ny*bowB) + ', ' + b.x + ' ' + b.y
+      : 'M ' + a.x + ' ' + a.y + ' L ' + b.x + ' ' + b.y);
+  });
+}
+function tick(time) {
+  if (!motion.matches && !document.hidden && lines.some(line => remaining(line.id) || remaining(line.result))) drawLines(time);
+  requestAnimationFrame(tick);
+}
+function entry(id, title, detail) {
+  const li = document.createElement('li');
+  const text = document.createElement('span');
+  text.className = 'entry';
+  text.textContent = title;
+  if (detail) {
+    const small = document.createElement('small');
+    small.textContent = detail;
+    text.append(small);
+  }
+  li.append(icon(id),text);
+  return li;
+}
+function refresh() {
+  countConnections();
+  for (const [id,node] of nodes) {
+    const count = remaining(id);
+    node.classList.toggle('locked',count===0);
+    node.querySelector('.remaining').textContent = count;
+    node.setAttribute('aria-label',items[id][0] + ', ' + count + ' open connections');
+    node.setAttribute('aria-pressed',String(selected===id));
+    node.title = count ? count + ' undiscovered recipes use this piece' : 'All connections discovered. Position locked.';
+  }
+  refreshFurthest();
+  const won = earned.has(level.goal);
+  const finished = unlocked.length === recipes.length;
+  const chapterSelect = byId('chapter');
+  const options = chapterSelect.options;
+  levels.forEach((workshop,index) => {
+    const option = options[index];
+    option.disabled = index > furthest;
+    option.textContent = (index+1) + '. ' + workshop.title + (earned.has(workshop.goal) ? ' ✓' : '');
+  });
+  byId('total').textContent = progress.reduce((sum,state) => sum+state.unlocked.length,0) + ' / ' + totalRecipes + ' recipes';
+  byId('counts').innerHTML = '<span>' + unlocked.length + ' / ' + recipes.length + '</span> recipes';
+  byId('recipes').replaceChildren(...unlocked.map(index => {
+    const {inputs,result} = recipes[index];
+    return entry(result,items[result][0],inputs.map(id=>items[id][0]).join(' + '));
+  }).reverse());
+  byId('empty').hidden = unlocked.length > 0;
+  const inventory = ['mold',...earned].filter(id => id === 'mold' || unlockSources[id] <= chapter);
+  const tools = inventory.filter(id=>definitions[id][1]==='tool');
+  const ingredients = inventory.filter(id=>definitions[id][1]==='ingredient');
+  byId('tools').replaceChildren(...tools.map(id => entry(id,items[id][0],id === 'mold' ? 'Starting tool' : 'Unlocked')));
+  byId('ingredients').replaceChildren(...ingredients.map(id => entry(id,items[id][0],nodes.has(id) ? 'On this map' : 'In your inventory')));
+  byId('ingredients-empty').hidden = ingredients.length > 0;
+  const missing = level.imports.filter(id=>!earned.has(id));
+  byId('needed').hidden = missing.length === 0;
+  byId('missing').replaceChildren(...missing.map(id => {
+    const button = document.createElement('button');
+    const source = unlockSources[id];
+    button.type = 'button';
+    button.className = 'small-button';
+    button.textContent = items[id][0] + ' · ' + levels[source].title;
+    button.onclick = () => openChapter(source);
+    return button;
+  }));
+  byId('goal').classList.toggle('completed',won);
+  byId('goal-label').textContent = finished ? 'Map complete' : won ? 'Level complete' : 'Level goal';
+  byId('goal-row').querySelector('strong').textContent = won ? items[level.goal][0] + ' unlocked' : 'Unlock the ' + items[level.goal][0];
+  byId('goal-text').textContent = finished ? 'Every recipe is discovered. The map is locked in place.' :
+    won ? 'Keep exploring or move to the next workshop.' :
+    'Discover the pieces you need to build the station.';
+  const trial = chapter === 10 ? steamTrials[0] : chapter === 11 ? steamTrials[1] : null;
+  const needsCommission = won && trial && !factory.steam.commissions.includes(trial.id);
+  if (needsCommission) {
+    byId('goal-label').textContent = 'Commissioning required';
+    byId('goal-text').textContent = 'Complete the ' + trial.name + ' in Production.';
+  } else if (won && chapter === 11) {
+    byId('goal-label').textContent = 'Steam District commissioned';
+  }
+  const freight = railOrders.find(order=>order.id===level.order);
+  const needsFreight = won && freight && !factory.rail.done.includes(freight.id);
+  if (needsFreight) {
+    byId('goal-label').textContent = 'Freight contract required';
+    byId('goal-text').textContent = 'Complete '+freight.title+' in Rail freight.';
+  } else if (won && chapter===levels.length-1) {
+    byId('goal-label').textContent = 'Industrial Revolution complete';
+    byId('goal-text').textContent = 'Keep trading or finish your discovery maps.';
+  }
+  byId('commission-link').hidden = !needsCommission;
+  byId('rail-link').hidden = !needsFreight;
+  byId('next').hidden = !won || chapter >= furthest;
+  byId('hint').disabled = finished;
+  drawLines();
+}
+function merge(first, second) {
+  const index = recipes.findIndex(recipe => first !== second && recipe.inputs.includes(first) && recipe.inputs.includes(second));
+  if (index < 0) {
+    message(items[first][0] + ' and ' + items[second][0] + ' have no connection.','warn');
+    return false;
+  }
+  if (unlocked.includes(index)) {
+    message('You already discovered ' + items[recipes[index].result][0] + '.');
+    return false;
+  }
+  const recipe = recipes[index];
+  unlocked.push(index);
+  const kind = definitions[recipe.result][1];
+  if (kind !== 'project') earned.add(recipe.result);
+  const [a,b] = recipe.inputs.map(id=>positions[id]);
+  const [,,,,x,y] = items[recipe.result];
+  const center = chapter === 0 && x !== undefined ? {x,y} : {x:(a.x+b.x)/2,y:(a.y+b.y)/2-150};
+  positions[recipe.result] = freePosition(center,recipe.result);
+  addNode(recipe.result,true);
+  addLines(recipe);
+  refresh();
+  reveal(recipe.result);
+  save();
+  const label = items[recipe.result][0];
+  message(unlocked.length === recipes.length ? 'Map complete. Every connection is locked.' :
+    recipe.result === 'kiln' ? 'Level complete. Production is open.' :
+    recipe.result === level.goal && (chapter===10 || chapter===11) ? label + ' unlocked. Commission your steam works in Production.' :
+    recipe.result === level.goal ? 'Level complete. ' + label + ' was added to your tools.' :
+    kind === 'ingredient' ? 'Ingredient unlocked. ' + label + ' carries forward.' :
+    kind === 'tool' ? 'Tool unlocked. ' + label + ' carries forward.' : 'Discovered ' + label + '.', 'good');
+  return true;
+}
+function freePosition(point,id) {
+  const available = (x,y) => !Object.entries(positions).some(([other,p])=>other !== id &&
+    Math.abs(p.x-x)<151 && Math.abs(p.y-y)<127);
+  for (let radius=0; ; radius++) {
+    for (let row=-radius;row<=radius;row++) {
+      for (let col=-radius;col<=radius;col++) {
+        if (Math.max(Math.abs(row),Math.abs(col)) !== radius) continue;
+        const x = point.x+col*163, y = point.y+row*142;
+        if (available(x,y)) return {x,y};
+      }
+    }
+  }
+}
+function renderView() {
+  plane.style.transform = 'translate(' + view.x + 'px,' + view.y + 'px) scale(' + view.scale + ')';
+  const step = 23 * view.scale;
+  const grid = byId('grid');
+  grid.style.backgroundSize = step + 'px ' + step + 'px';
+  grid.style.backgroundPosition = (view.x % step) + 'px ' + (view.y % step) + 'px';
+  byId('zoom').textContent = Math.round(view.scale*100) + '%';
+}
+function fit() {
+  if (!nodes.size || !viewport.clientWidth || !viewport.clientHeight) return;
+  const points = [...nodes.keys()].map(id=>positions[id]);
+  const minX = Math.min(...points.map(p=>p.x))-68, maxX = Math.max(...points.map(p=>p.x))+68;
+  const minY = Math.min(...points.map(p=>p.y))-56, maxY = Math.max(...points.map(p=>p.y))+56;
+  view.scale = Math.min(1.15,(viewport.clientWidth-36)/(maxX-minX),(viewport.clientHeight-76)/(maxY-minY));
+  view.x = viewport.clientWidth/2-(minX+maxX)/2*view.scale;
+  view.y = (viewport.clientHeight-30)/2-(minY+maxY)/2*view.scale;
+  renderView();
+}
+function reveal(id) {
+  const {x,y} = positions[id];
+  const screenX = view.x + x*view.scale, screenY = view.y + y*view.scale;
+  const padX = 68*view.scale+15, padY = 56*view.scale+15;
+  view.x += Math.max(padX,Math.min(viewport.clientWidth-padX,screenX))-screenX;
+  view.y += Math.max(padY,Math.min(viewport.clientHeight-padY-42,screenY))-screenY;
+  renderView();
+}
+function zoom(factor, x = viewport.clientWidth/2, y = viewport.clientHeight/2) {
+  const next = Math.max(.10,Math.min(2.3, view.scale*factor));
+  view.x = x-(x-view.x)*next/view.scale;
+  view.y = y-(y-view.y)*next/view.scale;
+  view.scale = next;
+  renderView();
+}
+byId('in').onclick = () => zoom(1.2);
+byId('out').onclick = () => zoom(1/1.2);
+byId('fit').onclick = fit;
+viewport.addEventListener('wheel', event => {
+  if (event.target.closest('.map-controls')) return;
+  event.preventDefault();
+  const bounds = viewport.getBoundingClientRect();
+  zoom(Math.exp(-Math.max(-100,Math.min(100,event.deltaY))*.004),event.clientX-bounds.left,event.clientY-bounds.top);
+}, {passive:false});
+
+function markTarget(id) {
+  if (target) nodes.get(target)?.classList.remove('target');
+  target = id;
+  if (target) nodes.get(target).classList.add('target');
+}
+function overlap(id) {
+  const a = positions[id];
+  let closest = null, distance = Infinity;
+  for (const [other,b] of Object.entries(positions)) {
+    if (id === other || Math.abs(a.x-b.x)>85 || Math.abs(a.y-b.y)>76) continue;
+    const length = Math.hypot(a.x-b.x,a.y-b.y);
+    if (length < distance) { closest = other; distance = length; }
+  }
+  return closest;
+}
+viewport.addEventListener('pointerdown',event => {
+  if (gesture || event.button !== 0 || event.target.closest('.map-controls')) return;
+  const node = event.target.closest('.node');
+  const id = node?.dataset.id;
+  if (id && !remaining(id)) return;
+  gesture = {pointer:event.pointerId,id,node,x:event.clientX,y:event.clientY,
+    original:id ? {...positions[id]} : {...view},moved:false};
+  (node || viewport).setPointerCapture(event.pointerId);
+});
+viewport.addEventListener('pointermove',event => {
+  if (gesture?.pointer !== event.pointerId) return;
+  const dx = event.clientX-gesture.x, dy = event.clientY-gesture.y;
+  if (!gesture.moved && Math.hypot(dx,dy)<5) return;
+  gesture.moved = true;
+  if (gesture.id) {
+    const id = gesture.id;
+    gesture.node.classList.add('dragging');
+    positions[id] = {x:gesture.original.x+dx/view.scale,y:gesture.original.y+dy/view.scale};
+    place(id);
+    markTarget(overlap(id));
+    drawLines();
+  } else {
+    viewport.classList.add('panning');
+    view.x = gesture.original.x + dx;
+    view.y = gesture.original.y + dy;
+    renderView();
+  }
+});
+function endGesture(event, cancelled) {
+  if (gesture?.pointer !== event.pointerId) return;
+  const {id,node,original,moved} = gesture;
+  gesture = null;
+  viewport.classList.remove('panning');
+  if (!moved) return;
+  suppressClick = true;
+  setTimeout(() => { suppressClick = false; },0);
+  if (!id) return;
+  node.classList.remove('dragging');
+  const match = target;
+  markTarget(null);
+  if (match || cancelled) {
+    positions[id] = original;
+    place(id);
+    drawLines();
+  }
+  if (match && !cancelled) {
+    select(null);
+    merge(id,match);
+  }
+  save();
+}
+viewport.addEventListener('pointerup',event=>endGesture(event,false));
+viewport.addEventListener('pointercancel',event=>endGesture(event,true));
+viewport.addEventListener('lostpointercapture',event=>endGesture(event,true));
+document.addEventListener('keydown',event=>{
+  if (event.key === 'Escape') { select(null); message('Choose two pieces to try a merge.'); }
+});
+
+let lastHint = -1;
+byId('hint').onclick = () => {
+  const next = recipes.findIndex((recipe,i)=>!unlocked.includes(i)&&recipe.inputs.every(id=>nodes.has(id)));
+  if (next < 0) {
+    const missing = level.imports.filter(id=>!earned.has(id)).map(id=>items[id][0]);
+    message(missing.length ? 'Find these supplies in earlier workshops: ' + missing.join(', ') + '.' : 'Every available recipe is discovered.');
+    return;
+  }
+  const recipe = recipes[next];
+  if (recipe.hint && lastHint !== next) message(recipe.hint);
+  else message('Try ' + recipe.inputs.map(id=>items[id][0]).join(' + ') + '.');
+  lastHint = next;
+};
+byId('reset').onclick = () => {
+  if (unlocked.length && !window.confirm('Clear this map’s recipe discoveries? Your portable unlocks will stay.')) return;
+  progress[chapter] = {unlocked:[],positions:{}};
+  openChapter(chapter);
+};
+function openChapter(index) {
+  if (index < 0 || index > furthest) return;
+  for (const node of nodes.values()) node.remove();
+  nodes.clear();
+  wires.replaceChildren();
+  lines.length = 0;
+  selected = null;
+  gesture = null;
+  target = null;
+  lastHint = -1;
+  chapter = index;
+  level = levels[chapter];
+  recipes = level.recipes;
+  ({unlocked, positions} = progress[chapter]);
+  byId('chapter').value = String(chapter);
+  byId('level-number').textContent = 'Level ' + (chapter+1);
+  byId('level-title').textContent = level.title;
+  byId('level-caption').textContent = chapter === 0 ? 'Build a firing station from clay, water, and sand.' : 'Build the ' + items[level.goal][0] + ' to complete this workshop.';
+  byId('goal-row').replaceChildren(icon(level.goal),document.createElement('strong'));
+  const seeds = supplies(chapter);
+  const cols = viewport.clientWidth < 610 ? 3 : 5;
+  seeds.forEach((id,i)=>{
+    const [,,,,x,y] = items[id];
+    const center = chapter === 0 ? {x,y} : {x:(i%cols-(cols-1)/2)*166,y:Math.floor(i/cols)*143};
+    positions[id] ??= freePosition(center,id);
+    addNode(id);
+  });
+  unlocked.forEach(i=>{
+    const recipe = recipes[i];
+    if (!positions[recipe.result]) {
+      const [a,b] = recipe.inputs.map(id=>positions[id]);
+      positions[recipe.result] = freePosition({x:(a.x+b.x)/2,y:(a.y+b.y)/2-150},recipe.result);
+    }
+    addNode(recipe.result);
+    addLines(recipe);
+  });
+  refresh();
+  fit();
+  message('Overlap two pieces or select them one at a time.');
+  save();
+}
+function prepareGuide() {
+  levels.forEach((workshop,index)=>{
+    const option = document.createElement('option');
+    option.value = String(index);
+    byId('chapter').append(option);
+    const details = document.createElement('details');
+    const summary = document.createElement('summary');
+    summary.textContent = (index+1) + '. ' + workshop.title;
+    const list = document.createElement('ol');
+    for (const {inputs,result} of workshop.recipes) {
+      const line = document.createElement('li');
+      const kind = definitions[result][1];
+      line.textContent = inputs.map(id=>items[id][0]).join(' + ') + ' → ' + items[result][0];
+      if (kind !== 'project') {
+        const tag = document.createElement('small');
+        tag.textContent = result === workshop.goal ? 'Station' : kind === 'tool' ? 'Tool' : 'Ingredient';
+        line.append(tag);
+      }
+      list.append(line);
+    }
+    details.append(summary,list);
+    byId('guide-levels').append(details);
+  });
+}
+byId('chapter').onchange = event => openChapter(Number(event.target.value));
+byId('next').onclick = () => {
+  openChapter(chapter+1);
+  byId('chapter').focus({preventScroll:true});
+  window.scrollTo(0,0);
+};
+byId('open-guide').onclick = () => byId('guide').showModal();
+const factoryKey = 'kilnworks-factory-v1';
+const stockLimit = 999;
+const hour = 3600000;
+const goods = {
+  brick:'Fired Brick', mortar:'Clay Mortar', tile:'Kiln Tile', masonry:'Masonry Kit',
+  glass:'Glass', copper:'Copper Sheet', board:'Planed Board', frame:'Machine Frame',
+  linen:'Linen Cloth', belt:'Drive Belt', paper:'Paper', dye:'Madder Dye',
+  lens:'Polished Lens', print:'Printed Sheet', part:'Machine Module',
+  coke:'Coke', ironBar:'Wrought Iron Bar', hammeredPlate:'Hammered Iron Plate', roughFitting:'Rough Fitting',
+  rolledPlate:'Rolled Iron Plate', precisionFitting:'Precision Fitting', pressedPanel:'Pressed Panel', forgedCoupling:'Forged Coupling',
+  industrialSteel:'Steel Plate', steelRail:'Steel Rail', trainWheelset:'Wheelset', machineHousing:'Machine Housing'
+};
+const factoryPlans = [
+  {id:'yard',name:'Kiln Yard',mark:'♨',station:'kiln',cost:{},jobs:[
+    {good:'brick',seconds:3},{good:'mortar',seconds:4}
+  ]},
+  {id:'ceramics',name:'Tile Workshop',mark:'▦',station:'kiln',cost:{brick:4,mortar:2},jobs:[
+    {good:'tile',seconds:4}
+  ]},
+  {id:'masonry',name:'Masonry Bench',mark:'▰',station:'kiln',cost:{brick:6,mortar:3},jobs:[
+    {good:'masonry',seconds:5,inputs:{brick:1,mortar:1}}
+  ]},
+  {id:'glassworks',name:'Glassworks',mark:'◇',station:'glass-furnace',cost:{brick:6,mortar:3},jobs:[
+    {good:'glass',seconds:5}
+  ]},
+  {id:'foundry',name:'Copper Foundry',mark:'◈',station:'forge',cost:{brick:8,tile:4},jobs:[
+    {good:'copper',seconds:6}
+  ]},
+  {id:'joinery',name:'Joinery Shop',mark:'▣',station:'workbench',cost:{brick:6,tile:4},jobs:[
+    {good:'board',seconds:4},{good:'frame',seconds:9,inputs:{board:2,copper:1}}
+  ]},
+  {id:'textile',name:'Textile Mill',mark:'▥',station:'loom',cost:{board:4,tile:3},jobs:[
+    {good:'linen',seconds:3},{good:'belt',seconds:7,inputs:{linen:1}}
+  ]},
+  {id:'paperworks',name:'Paper Mill',mark:'▤',station:'paper-press',cost:{board:4,copper:3},jobs:[
+    {good:'paper',seconds:6,inputs:{linen:1}}
+  ]},
+  {id:'dyehouse',name:'Dyehouse',mark:'✦',station:'dye-vat',cost:{copper:2,masonry:4},jobs:[
+    {good:'dye',seconds:4}
+  ]},
+  {id:'optics',name:'Optics Workshop',mark:'◉',station:'lens-grinder',cost:{frame:3,glass:5},jobs:[
+    {good:'lens',seconds:6,inputs:{glass:1}}
+  ]},
+  {id:'printworks',name:'Print Shop',mark:'▧',station:'printing-press',cost:{frame:4,copper:5},jobs:[
+    {good:'print',seconds:7,inputs:{paper:1,dye:1}}
+  ]},
+  {id:'waterworks',name:'Waterworks Drive',mark:'≈',station:'waterwheel',requires:'shaft',cost:{frame:5,belt:5,masonry:6},
+    effect:'Water power makes every production cycle 20% shorter.'},
+  {id:'loader',name:'Gravity Hopper',mark:'▾',requires:'yard',cost:{brick:6,mortar:3},
+    effect:'Loads two units per cycle when there’s room and enough input.'},
+  {id:'shaft',name:'Line Shaft',mark:'━',requires:'loader',cost:{tile:6,masonry:4},
+    effect:'Drives every machine, cutting each cycle by 25%.'},
+  {id:'governor',name:'Mechanical Governor',mark:'◎',requires:'shaft',cost:{glass:5,tile:4,masonry:4},
+    effect:'Keeps the drive speed steady, cutting every cycle by another 25%.'},
+  {id:'dispatcher',name:'Dispatch Controller',mark:'✣',requires:'governor',cost:{copper:6,glass:4,masonry:4},
+    effect:'Boosts a supply line feeding a shortage and builds queued projects when stock arrives.'},
+  {id:'assembly',name:'Assembly Cell',mark:'⊞',requires:'dispatcher',station:'waterwheel',cost:{lens:5,print:8,frame:6,belt:6},jobs:[
+    {good:'part',seconds:9,inputs:{frame:2,belt:1,lens:1,print:1}}
+  ]},
+  {id:'coke-ovens',name:'Coke Ovens',mark:'▧',station:'coke',cost:{brick:8,mortar:4},jobs:[
+    {good:'coke',seconds:3,yield:2}
+  ]},
+  {id:'blast-furnace',name:'Iron Furnace',mark:'♨',station:'iron-smelter',requires:'coke-ovens',cost:{tile:6,masonry:5},jobs:[
+    {good:'ironBar',seconds:4,yield:3,inputs:{coke:1}}
+  ]},
+  {id:'hand-forge',name:'Hand Forge',mark:'⚒',station:'wrought-iron-bar',requires:'blast-furnace',cost:{brick:6,copper:4},jobs:[
+    {good:'hammeredPlate',seconds:10,inputs:{ironBar:1}},{good:'roughFitting',seconds:12,inputs:{ironBar:1}}
+  ]},
+  {id:'steam-house',name:'Steam Engine House',mark:'≈',station:'stationary-steam-engine',requires:'hand-forge',cost:{hammeredPlate:6,roughFitting:4,part:2},
+    effect:'Supplies 4 power units. One Coke fires the boiler for 4 seconds under load.'},
+  {id:'rolling-floor',name:'Rolling Mill',mark:'▤',station:'rolling-mill',requires:'steam-house',cost:{masonry:4,hammeredPlate:4,part:1},power:2,jobs:[
+    {good:'rolledPlate',seconds:5,inputs:{ironBar:1}}
+  ]},
+  {id:'lathe-floor',name:'Powered Lathe',mark:'◎',station:'powered-lathe',requires:'steam-house',cost:{masonry:4,roughFitting:4,part:1},power:2,jobs:[
+    {good:'precisionFitting',seconds:6,inputs:{ironBar:1}}
+  ]},
+  {id:'hammer-floor',name:'Steam Hammer',mark:'⚒',station:'steam-hammer',requires:'steam-house',cost:{masonry:4,hammeredPlate:3,part:1},power:2,jobs:[
+    {good:'forgedCoupling',seconds:6,inputs:{ironBar:1}}
+  ]},
+  {id:'steam-header',name:'Steam Distribution Header',mark:'╋',station:'steam-manifold',requires:'steam-house',cost:{rolledPlate:7,precisionFitting:5,forgedCoupling:4,part:2},
+    effect:'Adds 3 power units. Run the rolling mill, lathe, and press together.'},
+  {id:'press-floor',name:'Steam Press',mark:'▣',station:'steam-press',requires:'steam-house',cost:{rolledPlate:5,precisionFitting:3,part:1},power:3,jobs:[
+    {good:'pressedPanel',seconds:8,inputs:{rolledPlate:1}}
+  ]},
+  {id:'steel-plant',name:'Steelworks',mark:'▰',station:'steel-converter',requires:'steam-header',cost:{ironBar:12,pressedPanel:6,part:2},jobs:[
+    {good:'industrialSteel',seconds:5,yield:2,inputs:{ironBar:1,coke:1}}
+  ]},
+  {id:'rail-plant',name:'Rail Mill',mark:'═',station:'rail-mill',requires:'steel-plant',cost:{industrialSteel:8,precisionFitting:6,part:1},jobs:[
+    {good:'steelRail',seconds:7,inputs:{industrialSteel:1}}
+  ]},
+  {id:'freight-engine',name:'Freight Locomotive',mark:'▣',station:'steam-locomotive',requires:'rail-plant',cost:{industrialSteel:8,steelRail:6,part:3},
+    effect:'Opens one train slot for hauling up to 12 units per trip.'},
+  {id:'wheel-plant',name:'Machine Works',mark:'◎',station:'signal-box',requires:'freight-engine',cost:{industrialSteel:6,precisionFitting:6,part:2},jobs:[
+    {good:'trainWheelset',seconds:6,freight:['machine','industrialSteel',1]}
+  ]},
+  {id:'housing-plant',name:'Housing Shop',mark:'▧',station:'freight-exchange',requires:'wheel-plant',cost:{industrialSteel:8,steelRail:6,part:2},jobs:[
+    {good:'machineHousing',seconds:8,inputs:{precisionFitting:1},freight:['machine','industrialSteel',1]}
+  ]}
+];
+const plansById = new Map(factoryPlans.map(plan=>[plan.id,plan]));
+const jobByGood = new Map();
+for (const plan of factoryPlans) {
+  for (const job of plan.jobs ?? []) jobByGood.set(job.good,{...job,plan:plan.id});
+}
+const quantities = amounts => Object.entries(amounts ?? {});
+const own = (state,id) => state.built.includes(id);
+const stored = (state,good) => state.stock[good] ?? 0;
+const enabled = (state,good) => !state.paused.includes(good);
+const covers = (state,cost) => quantities(cost).every(([good,count])=>stored(state,good)>=count);
+const steamTrials = [
+  {id:'first-shift',name:'First Steam Shift',seconds:10,plans:['rolling-floor','lathe-floor'],
+    order:{rolledPlate:8,precisionFitting:6},reward:'Opens The Steam District.'},
+  {id:'district-shift',name:'District Load Test',seconds:15,station:'steam-manifold',plans:['rolling-floor','lathe-floor','press-floor'],
+    order:{rolledPlate:12,precisionFitting:8,pressedPanel:6},reward:'Commissions the Steam District.'}
+];
+const steamMachines = factoryPlans.filter(plan=>plan.power);
+function steamCapacity(state) {
+  if (!own(state,'steam-house')) return 0;
+  return own(state,'steam-header') ? 7 : 4;
+}
+function reservedPower(state) {
+  return steamMachines.reduce((total,plan)=>total+(own(state,plan.id)&&state.steam.selected.includes(plan.id)?plan.power:0),0);
+}
+function setSteamPower(state,plan,selected) {
+  if (!plan?.power || !own(state,plan.id)) return false;
+  const present = state.steam.selected.includes(plan.id);
+  if (selected === present) return true;
+  if (selected) {
+    if (reservedPower(state)+plan.power>steamCapacity(state)) return false;
+    state.steam.selected.push(plan.id);
+  } else {
+    state.steam.selected = state.steam.selected.filter(id=>id!==plan.id);
+  }
+  return true;
+}
+function poweredPlans(state) {
+  if (!steamCapacity(state) || (!state.steam.burn && !stored(state,'coke'))) return [];
+  return state.steam.selected.filter(id=>own(state,id));
+}
+function burnSteam(state,powered) {
+  const working = powered.some(id=>plansById.get(id).jobs.some(job=>enabled(state,job.good)));
+  if (!working) return;
+  if (!state.steam.burn) {
+    state.stock.coke -= 1;
+    state.steam.burn = 4;
+  }
+  state.steam.burn--;
+}
+function trialAvailable(state,trial,stations) {
+  return own(state,'steam-house') && (!trial.station || stations.has(trial.station));
+}
+function trialProgress(state,trial) {
+  return state.steam.trials[trial.id] ?? 0;
+}
+function creditSteamTrials(state,stations,working) {
+  for (const trial of steamTrials) {
+    const progress = trialProgress(state,trial);
+    if (!trialAvailable(state,trial,stations) || progress>=trial.seconds) continue;
+    state.steam.trials[trial.id] = trial.plans.every(id=>working.has(id)) ? progress+1 : 0;
+  }
+}
+function deliverSteamOrder(state,trial,stations) {
+  if (!trialAvailable(state,trial,stations) || state.steam.commissions.includes(trial.id) ||
+    trialProgress(state,trial)<trial.seconds || !covers(state,trial.order)) return false;
+  for (const [good,amount] of quantities(trial.order)) state.stock[good] -= amount;
+  state.steam.commissions.push(trial.id);
+  return true;
+}
+
+const freightStations = {
+  iron:'Ironworks', steel:'Steelworks', machine:'Machine Works', depot:'Trade Depot'
+};
+const freightGoods = {
+  iron:['coke','ironBar'], steel:['industrialSteel','steelRail'],
+  machine:['trainWheelset','machineHousing'], depot:[]
+};
+const railEdges = [
+  ['iron','steel',6], ['steel','machine',8], ['machine','depot',9],
+  ['steel','depot',7,'signal-box'], ['iron','machine',10,'signal-box']
+];
+const railOrders = [
+  {id:'corridor',title:'The First Corridor',station:'steam-locomotive',credits:70,
+    needs:[['machine','steelRail',8],['steel','coke',6]],goal:'Opens The Marshalling Yard.'},
+  {id:'running-gear',title:'Running Gear Service',station:'signal-box',after:'corridor',credits:80,
+    needs:[['depot','trainWheelset',6],['machine','steelRail',4]],goal:'Opens The Trade Network. Machine Works needs delivered steel to make wheelsets.'},
+  {id:'market-opening',title:'Open the Exchange',station:'freight-exchange',after:'running-gear',credits:100,
+    needs:[['depot','machineHousing',6],['depot','industrialSteel',8]],goal:'Completes the Industrial Revolution.'},
+  {id:'depot-supply',title:'Depot Supply Contract',station:'freight-exchange',after:'market-opening',credits:38,repeat:true,
+    needs:[['depot','industrialSteel',8],['depot','steelRail',6]]},
+  {id:'wagon-renewal',title:'Wagon Renewal Contract',station:'freight-exchange',after:'market-opening',credits:48,repeat:true,
+    needs:[['depot','trainWheelset',8],['depot','machineHousing',4]]},
+  {id:'furnace-supply',title:'Furnace Supply Contract',station:'freight-exchange',after:'market-opening',credits:28,repeat:true,
+    needs:[['steel','coke',10],['steel','ironBar',6]]}
+];
+function emptyRail() {
+  return {inbound:{},trains:[],done:[],credits:0,rank:0,spares:0,delivered:0};
+}
+function restoreRail(saved) {
+  const rail = emptyRail();
+  if (!saved || typeof saved !== 'object') return rail;
+  for (const [key,max] of [['credits',1e9],['rank',5],['spares',2],['delivered',1e9]]) {
+    if (Number.isSafeInteger(saved[key])) rail[key] = Math.max(0,Math.min(max,saved[key]));
+  }
+  for (const station of Object.keys(freightStations)) {
+    for (const good of Object.values(freightGoods).flat()) {
+      const n = saved.inbound?.[station]?.[good];
+      if (Number.isInteger(n) && n>0) (rail.inbound[station]??={})[good] = Math.min(stockLimit,n);
+    }
+  }
+  if (Array.isArray(saved.done)) {
+    rail.done = [...new Set(saved.done.filter(id=>railOrders.some(order=>order.id===id&&!order.repeat)))];
+  }
+  if (Array.isArray(saved.trains)) {
+    rail.trains = saved.trains.filter(train=>train && freightGoods[train.from]?.includes(train.good) &&
+      Object.hasOwn(freightStations,train.to) && train.from!==train.to &&
+      Number.isInteger(train.amount) && train.amount>0 && train.amount<=12 &&
+      Number.isFinite(train.arrival) && Array.isArray(train.path) &&
+      train.path.every(id=>Object.hasOwn(freightStations,id))).slice(0,1+rail.spares);
+  }
+  return rail;
+}
+function railStock(state,station,good) {
+  return state.rail.inbound[station]?.[good] ?? 0;
+}
+function railAdjacency(stations) {
+  const links = new Map(Object.keys(freightStations).map(id=>[id,[]]));
+  for (const [a,b,seconds,requires] of railEdges) {
+    if (requires && !stations.has(requires)) continue;
+    links.get(a).push({to:b,seconds});
+    links.get(b).push({to:a,seconds});
+  }
+  return links;
+}
+function findRailRoute(stations,from,to,via='') {
+  if (!Object.hasOwn(freightStations,from) || !Object.hasOwn(freightStations,to) || from===to ||
+      (via && (via===from || via===to || !Object.hasOwn(freightStations,via)))) return null;
+  const links = railAdjacency(stations);
+  const candidates = [];
+  function visit(path,seconds) {
+    const last = path.at(-1);
+    if (last===to) {
+      if (!via || path.includes(via)) candidates.push({path,seconds});
+      return;
+    }
+    for (const edge of links.get(last)) {
+      if (!path.includes(edge.to)) visit([...path,edge.to],seconds+edge.seconds);
+    }
+  }
+  visit([from],0);
+  return candidates.sort((a,b)=>a.seconds-b.seconds)[0]??null;
+}
+function freightQuote(state,stations,from,to,via,good,amount) {
+  if (!own(state,'freight-engine')) return {error:'Build a freight locomotive in Production.'};
+  if (!freightGoods[from]?.includes(good)) return {error:'Select a good produced at the origin.'};
+  if (!Number.isInteger(amount) || amount<1 || amount>12) return {error:'A train carries 1 to 12 units.'};
+  const route = findRailRoute(stations,from,to,via);
+  if (!route) return {error:'No route through that station. Choose another route.'};
+  const fuel = route.path.length-1;
+  const transit = state.rail.trains.filter(t=>t.to===to&&t.good===good).reduce((n,t)=>n+t.amount,0);
+  const loadedAtDestination = railStock(state,to,good)+transit;
+  const error = state.rail.trains.length>=1+state.rail.spares ? 'All locomotives are on the rails.' :
+    loadedAtDestination+amount>stockLimit ? 'The receiving warehouse has no room for this load.' :
+    stored(state,good)<amount ? 'The origin needs '+amount+' '+goods[good]+'.' :
+    stored(state,'coke')<fuel+(good==='coke'?amount:0) ? 'Not enough Coke for fuel and cargo.' : '';
+  return {...route,fuel,error};
+}
+function dispatchFreight(state,stations,now,from,to,via,good,amount) {
+  const quote = freightQuote(state,stations,from,to,via,good,amount);
+  if (quote.error) return quote;
+  state.stock[good] -= amount;
+  state.stock.coke -= quote.fuel;
+  state.rail.trains.push({from,to,good,amount,path:quote.path,arrival:now+quote.seconds*1000});
+  return quote;
+}
+function receiveFreight(state,now) {
+  state.rail.trains = state.rail.trains.filter(train=>{
+    if (train.arrival>now) return true;
+    const receiving = state.rail.inbound[train.to]??={};
+    receiving[train.good] = (receiving[train.good]??0)+train.amount;
+    state.rail.delivered += train.amount;
+    return false;
+  });
+}
+function orderUnlocked(state,order,stations) {
+  return stations.has(order.station) && (!order.after || state.rail.done.includes(order.after));
+}
+function orderReady(state,order,stations) {
+  return orderUnlocked(state,order,stations) && !state.rail.done.includes(order.id) &&
+    order.needs.every(([station,good,amount])=>railStock(state,station,good)>=amount);
+}
+function freightPayment(state,order) {
+  return Math.round(order.credits*(5+state.rail.rank)/5);
+}
+function claimRailOrder(state,order,stations) {
+  if (!orderReady(state,order,stations)) return 0;
+  for (const [station,good,amount] of order.needs) state.rail.inbound[station][good] -= amount;
+  if (!order.repeat) state.rail.done.push(order.id);
+  const payment = freightPayment(state,order);
+  state.rail.credits = Math.min(1e9,state.rail.credits+payment);
+  return payment;
+}
+function charterCost(state) { return 50*(state.rail.rank+1); }
+function locomotiveCost(state) { return 65+50*state.rail.spares; }
+function buyCharter(state) {
+  if (state.rail.rank>=5 || state.rail.credits<charterCost(state)) return false;
+  state.rail.credits -= charterCost(state);
+  state.rail.rank++;
+  return true;
+}
+function buyLocomotive(state) {
+  if (!own(state,'freight-engine') || state.rail.spares>=2 || state.rail.credits<locomotiveCost(state)) return false;
+  state.rail.credits -= locomotiveCost(state);
+  state.rail.spares++;
+  return true;
+}
+
+function emptyFactory(now) {
+  return {built:[],stock:{},progress:{},paused:[],queue:[],dispatch:true,clock:now,
+    steam:{selected:[],burn:0,trials:{},commissions:[]},rail:emptyRail()};
+}
+function restoreFactory(saved,now) {
+  const state = emptyFactory(now);
+  if (!saved || typeof saved !== 'object') return state;
+  if (Array.isArray(saved.built)) state.built = [...new Set(saved.built.filter(id=>plansById.has(id)))];
+  if (Array.isArray(saved.paused)) state.paused = [...new Set(saved.paused.filter(id=>jobByGood.has(id)))];
+  if (Array.isArray(saved.queue)) state.queue = [...new Set(saved.queue.filter(id=>plansById.has(id)&&!own(state,id)))];
+  state.dispatch = saved.dispatch !== false;
+  state.clock = Number.isFinite(saved.clock) ? Math.min(saved.clock,now) : now;
+  for (const good of Object.keys(goods)) {
+    const count = saved.stock?.[good], progress = saved.progress?.[good];
+    if (Number.isInteger(count) && count>=0) state.stock[good] = Math.min(count,stockLimit);
+    if (Number.isFinite(progress) && progress>=0 && progress<=1) state.progress[good] = progress;
+  }
+  const steam = saved.steam;
+  if (Array.isArray(steam?.selected)) {
+    for (const id of steam.selected) setSteamPower(state,plansById.get(id),true);
+  }
+  if (Number.isInteger(steam?.burn)) state.steam.burn = Math.max(0,Math.min(3,steam.burn));
+  for (const trial of steamTrials) {
+    const value = steam?.trials?.[trial.id];
+    if (Number.isInteger(value)) state.steam.trials[trial.id] = Math.max(0,Math.min(trial.seconds,value));
+    if (Array.isArray(steam?.commissions) && steam.commissions.includes(trial.id)) state.steam.commissions.push(trial.id);
+  }
+  state.rail = restoreRail(saved.rail);
+  return state;
+}
+function availablePlan(state,plan,stations) {
+  return (!plan.station || stations.has(plan.station)) && (!plan.requires || own(state,plan.requires));
+}
+function buildPlan(state,plan,stations) {
+  if (own(state,plan.id) || !availablePlan(state,plan,stations) || !covers(state,plan.cost)) return false;
+  for (const [good,count] of quantities(plan.cost)) state.stock[good] -= count;
+  state.built.push(plan.id);
+  state.queue = state.queue.filter(id=>id!==plan.id);
+  return true;
+}
+function activeJobs(state,powered=poweredPlans(state)) {
+  return [...jobByGood.values()].filter(job=>own(state,job.plan)&&enabled(state,job.good)&&
+    (!plansById.get(job.plan).power || powered.includes(job.plan)));
+}
+function dispatcherActive(state) {
+  return own(state,'dispatcher') && state.dispatch;
+}
+function queuedProject(state,stations) {
+  if (!dispatcherActive(state)) return undefined;
+  return state.queue.map(id=>plansById.get(id)).find(plan=>availablePlan(state,plan,stations));
+}
+function reserveFor(state,stations) {
+  return queuedProject(state,stations)?.cost ?? {};
+}
+function boostTarget(state,stations,jobs=activeJobs(state)) {
+  if (!dispatcherActive(state)) return null;
+  const demand = new Map();
+  const reserve = reserveFor(state,stations);
+  for (const [good,count] of quantities(reserve)) {
+    if (stored(state,good)<count) demand.set(good,2);
+  }
+  for (const job of jobs) {
+    if (stored(state,job.good)>=stockLimit) continue;
+    for (const [input,count] of quantities(job.inputs)) {
+      if (stored(state,input)-(reserve[input]??0)<count) demand.set(input,(demand.get(input)??0)+1);
+    }
+  }
+  const candidates = jobs.filter(job=>stored(state,job.good)<stockLimit && possibleOutput(state,job,reserve)>0);
+  candidates.sort((a,b)=>(demand.get(b.good)??0)-(demand.get(a.good)??0)||stored(state,a.good)-stored(state,b.good));
+  return candidates[0]?.good ?? null;
+}
+function cycleLength(state,job,boost) {
+  let base = job.seconds;
+  if (own(state,'shaft')) base *= .75;
+  if (own(state,'governor')) base *= .75;
+  if (own(state,'waterworks')) base *= .8;
+  if (boost===job.good) base /= 1.5;
+  return base;
+}
+function inputBatches(state,job,reserve) {
+  const supplies = quantities(job.inputs).map(([good,count])=>Math.floor((stored(state,good)-(reserve[good]??0))/count));
+  if (job.freight) {
+    const [station,good,count] = job.freight;
+    supplies.push(Math.floor(railStock(state,station,good)/count));
+  }
+  return Math.max(0,Math.min(...supplies));
+}
+function possibleOutput(state,job,reserve) {
+  const maximum = own(state,'loader') ? 2 : 1;
+  const space = Math.floor((stockLimit-stored(state,job.good))/(job.yield??1));
+  return Math.min(maximum,space,inputBatches(state,job,reserve));
+}
+function advanceFactory(state,now,stations,onMove) {
+  if (now<state.clock) state.clock = now;
+  if (!state.built.length) { state.clock = now; return false; }
+  const elapsed = Math.floor((now-state.clock)/1000);
+  if (!elapsed) return false;
+  const steps = Math.min(elapsed,hour/1000);
+  for (let step=0;step<steps;step++) {
+    if (state.rail.trains.length) receiveFreight(state,state.clock+(step+1)*1000);
+    const move = step===steps-1 ? onMove : undefined;
+    const project = queuedProject(state,stations);
+    if (project) buildPlan(state,project,stations);
+    const reserve = reserveFor(state,stations);
+    const powered = poweredPlans(state);
+    burnSteam(state,powered);
+    const jobs = activeJobs(state,powered);
+    const boost = boostTarget(state,stations,jobs);
+    const working = new Set();
+    for (const job of jobs) {
+      if (powered.includes(job.plan) && inputBatches(state,job,reserve)>=1) working.add(job.plan);
+      const speed = 1/cycleLength(state,job,boost);
+      let progress = (state.progress[job.good]??0)+speed;
+      while (progress>=1-1e-9) {
+        const amount = possibleOutput(state,job,reserve);
+        if (!amount) { progress = 1; break; }
+        for (const [input,count] of quantities(job.inputs)) {
+          state.stock[input] -= count*amount;
+          move?.('inbound',job.plan,input,count*amount);
+        }
+        if (job.freight) {
+          const [station,good,count] = job.freight;
+          state.rail.inbound[station][good] -= amount*count;
+          move?.('inbound',job.plan,good,amount*count,station);
+        }
+        const output = amount*(job.yield??1);
+        state.stock[job.good] = stored(state,job.good)+output;
+        move?.('outbound',job.plan,job.good,output);
+        progress -= 1;
+      }
+      state.progress[job.good] = Math.max(0,progress);
+    }
+    creditSteamTrials(state,stations,working);
+  }
+  state.clock += elapsed*1000;
+  return true;
+}
+
+let factory = loadFactory();
+let factoryVisible = false;
+let factorySnapshot = null;
+const cards = new Map();
+const stockCells = new Map();
+
+function loadFactory() {
+  try { return restoreFactory(JSON.parse(localStorage.getItem(factoryKey)),Date.now()); }
+  catch { return emptyFactory(Date.now()); }
+}
+function saveFactory() {
+  try {
+    factorySnapshot = JSON.stringify(factory);
+    localStorage.setItem(factoryKey,factorySnapshot);
+  } catch {}
+}
+function synchronizeFactory() {
+  try {
+    const saved = localStorage.getItem(factoryKey);
+    if (saved === factorySnapshot) return;
+    factorySnapshot = saved;
+    if (saved) factory = restoreFactory(JSON.parse(saved),Date.now());
+  } catch {}
+}
+function factoryElement(tag,className,text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text) node.textContent = text;
+  return node;
+}
+function factoryButton(text,action) {
+  const button = factoryElement('button','small-button',text);
+  button.type = 'button';
+  button.onclick = action;
+  return button;
+}
+function setFactoryView(show,rail=false) {
+  factoryVisible = show;
+  railVisible = rail;
+  byId('rail-screen').hidden = !rail;
+  byId('rail-tab').setAttribute('aria-pressed',String(rail));
+  byId('map-screen').hidden = show || rail;
+  byId('factory-screen').hidden = !show;
+  byId('map-tab').setAttribute('aria-pressed',String(!show && !rail));
+  byId('factory-tab').setAttribute('aria-pressed',String(show));
+  if (show) {
+    updateFactory();
+  } else if (!rail) {
+    refresh();
+    requestAnimationFrame(fit);
+  }
+}
+function updateFactory() {
+  synchronizeFactory();
+  if (advanceFactory(factory,Date.now(),earned,factoryVisible ? animateTransfer : undefined)) saveFactory();
+  if (factoryVisible) {
+    renderFactory();
+    playMovement('outbound');
+    playMovement('inbound');
+  }
+  if (railVisible) renderRail();
+}
+function factoryAction(action) {
+  updateFactory();
+  action();
+  saveFactory();
+  if (factoryVisible) renderFactory();
+  if (railVisible) renderRail();
+}
+function announceFactory(text) {
+  byId('factory-status').textContent = text;
+}
+function makeStockCells() {
+  for (const [id,label] of Object.entries(goods)) {
+    const dt = factoryElement('dt',null,label);
+    const dd = factoryElement('dd');
+    byId('factory-stock').append(dt,dd);
+    stockCells.set(id,{dt,dd});
+  }
+}
+function makeJobRow(plan,job) {
+  const row = factoryElement('li','factory-job');
+  const copy = factoryElement('div','job-copy');
+  const name = factoryElement('strong',null,goods[job.good]);
+  const status = factoryElement('small');
+  const progress = factoryElement('progress');
+  progress.max = 1;
+  progress.setAttribute('aria-label',goods[job.good]+' production cycle');
+  copy.append(name,status,progress);
+  const pause = factoryButton('Pause',()=>factoryAction(()=>{
+    if (enabled(factory,job.good)) {
+      factory.paused.push(job.good);
+      announceFactory(goods[job.good] + ' production paused.');
+    } else {
+      factory.paused = factory.paused.filter(id=>id!==job.good);
+      announceFactory(goods[job.good] + ' production resumed.');
+    }
+  }));
+  row.append(copy,pause);
+  return {row,status,progress,pause};
+}
+function makePlanCard(plan) {
+  const card = factoryElement('article','factory-card');
+  const title = factoryElement('div','machine-title');
+  const mark = factoryElement('span','machine-icon',plan.mark);
+  mark.setAttribute('aria-hidden','true');
+  const name = factoryElement('h3',null,plan.name);
+  const state = factoryElement('span','machine-state');
+  title.append(mark,name,state);
+  const effect = factoryElement('p','machine-effect',plan.effect);
+  effect.hidden = !plan.effect;
+  const gate = factoryElement('p','machine-gate');
+  const costs = factoryElement('ul','machine-costs');
+  const prices = quantities(plan.cost).map(([id,qty])=>{
+    const cell = factoryElement('li');
+    costs.append(cell);
+    return {id,qty,cell};
+  });
+  const rows = new Map();
+  const list = factoryElement('ul','job-list');
+  for (const job of plan.jobs??[]) {
+    const entry = makeJobRow(plan,job);
+    rows.set(job.good, entry);
+    list.append(entry.row);
+  }
+  const queue = factoryButton('Queue',()=>factoryAction(()=>{
+    if (factory.queue.includes(plan.id)) {
+      factory.queue = factory.queue.filter(id=>id!==plan.id);
+      announceFactory(plan.name + ' removed from the build queue.');
+    } else {
+      factory.queue.push(plan.id);
+      announceFactory(plan.name + ' added to the build queue.');
+    }
+  }));
+  const build = factoryButton('Build',()=>factoryAction(()=>{
+    if (buildPlan(factory,plan,earned)) announceFactory(plan.name + ' built.');
+  }));
+  build.classList.add('machine-build');
+  build.setAttribute('aria-label','Build '+plan.name);
+  queue.setAttribute('aria-label','Queue '+plan.name);
+  const actions = factoryElement('div','machine-actions');
+  actions.append(build,queue);
+  card.append(title,effect,gate,costs,list,actions);
+  const section = railPlanIds.has(plan.id) ? 'rail-buildings' : ironPlanIds.has(plan.id) ? 'iron-buildings' :
+    plan.jobs && plan.id!=='assembly' ? 'factory-workshops' : 'factory-upgrades';
+  byId(section).append(card);
+  cards.set(plan.id,{card,state,gate,costs,prices,list,rows,actions,build,queue});
+}
+function renderFactory() {
+  const canEnter = earned.has('kiln');
+  byId('factory-lock').hidden = canEnter;
+  byId('factory-content').hidden = !canEnter;
+  if (!canEnter) return;
+  renderSteam();
+  byId('rail-build-group').hidden = !factory.steam.commissions.includes('district-shift');
+  const boost = boostTarget(factory,earned);
+  const reservation = reserveFor(factory,earned);
+  const project = queuedProject(factory,earned);
+  const controller = own(factory,'dispatcher');
+  byId('dispatch-panel').hidden = !controller;
+  byId('dispatch-toggle').checked = factory.dispatch;
+  byId('dispatch-readout').textContent = !factory.dispatch ? 'Automation paused' :
+    boost ? goods[boost]+' is running 50% faster.' : 'No active production line to boost.';
+  byId('factory-queue').textContent = factory.queue.length
+    ? 'Build queue · '+factory.queue.map(id=>plansById.get(id).name).join(' · ') : 'Build queue is empty.';
+  byId('queue-reserve').textContent = project
+    ? 'Materials reserved for '+project.name+'.' : '';
+  byId('factory-running').textContent = factory.built.length+' / '+factoryPlans.length+' projects built';
+  const total = Object.keys(goods).reduce((sum,id)=>sum+stored(factory,id),0);
+  byId('factory-units').textContent = total+' units in stock';
+  for (const [id,{dt,dd}] of stockCells) {
+    const job = jobByGood.get(id);
+    const visible = own(factory,job.plan) || stored(factory,id)>0;
+    dt.hidden = dd.hidden = !visible;
+    dd.textContent = String(stored(factory,id));
+  }
+  const hasProduction = factory.built.some(id=>plansById.get(id).jobs?.length);
+  byId('stock-empty').hidden = hasProduction;
+  byId('movement-panel').hidden = !hasProduction;
+  for (const plan of factoryPlans) {
+    const item = cards.get(plan.id);
+    const built = own(factory,plan.id);
+    const ready = availablePlan(factory,plan,earned);
+    const queued = factory.queue.includes(plan.id);
+    item.card.classList.toggle('machine-online',built);
+    item.state.textContent = built ? 'Built' : queued ? 'Queued' : ready ? '' : 'Locked';
+    const requirements = [];
+    if (plan.station && !earned.has(plan.station)) requirements.push(items[plan.station][0]);
+    if (plan.requires && !own(factory,plan.requires)) requirements.push(plansById.get(plan.requires).name);
+    item.gate.textContent = requirements.length ? 'Requires '+requirements.join(' and ')+'.' : '';
+    item.gate.hidden = !requirements.length;
+    item.costs.hidden = built || !item.prices.length;
+    item.actions.hidden = built;
+    item.build.disabled = !ready || !covers(factory,plan.cost);
+    item.queue.hidden = !controller || (!ready && !queued);
+    item.queue.textContent = queued ? 'Unqueue' : 'Queue';
+    item.queue.setAttribute('aria-label',(queued ? 'Unqueue ' : 'Queue ')+plan.name);
+    for (const {id,qty,cell} of item.prices) {
+      const has = stored(factory,id);
+      cell.textContent = Math.min(has,qty)+' / '+qty+' '+goods[id];
+      cell.classList.toggle('cost-ready',has>=qty);
+    }
+    item.list.hidden = !item.rows.size;
+    for (const [id,row] of item.rows) {
+      const job = jobByGood.get(id), running = enabled(factory,id);
+      const inputs = quantities(job.inputs).map(([good,count])=>count+' '+goods[good]);
+      if (job.freight) {
+        const [station,good,count] = job.freight;
+        inputs.push(count+' '+goods[good]+' delivered to '+freightStations[station]);
+      }
+      const description = inputs.join(' + ');
+      const seconds = Number(cycleLength(factory,job,boost).toFixed(1));
+      const amount = possibleOutput(factory,job,reservation)*(job.yield??1);
+      const planned = (own(factory,'loader') ? 2 : 1)*(job.yield??1);
+      const powerStatus = plan.power && !poweredPlans(factory).includes(plan.id) ?
+        factory.steam.selected.includes(plan.id) ? 'Waiting for boiler fuel' : 'Steam valve closed' : '';
+      row.status.textContent = !built ? 'Produces in '+seconds+'s'+(description ? ' · Uses '+description : '') :
+        !running ? 'Paused' : powerStatus ? powerStatus : !amount ? (stockLimit-stored(factory,id)<(job.yield??1) ? 'Stock full' : 'Waiting for inputs') :
+        amount+' / '+seconds+'s'+(boost===id ? ' · Boosted' : '');
+      if (built && description) row.status.textContent += ' · '+description+' per batch';
+      row.progress.hidden = !built;
+      row.progress.value = factory.progress[id]??0;
+      row.pause.hidden = !built;
+      row.pause.textContent = running ? 'Pause' : 'Resume';
+      row.pause.setAttribute('aria-label',(running ? 'Pause ' : 'Resume ')+goods[id]);
+      row.progress.title = 'Up to '+planned+' per cycle';
+    }
+  }
+}
+function setupFactory() {
+  makeSteamControls();
+  makeStockCells();
+  factoryPlans.forEach(makePlanCard);
+  byId('map-tab').onclick = ()=>setFactoryView(false);
+  byId('factory-tab').onclick = ()=>setFactoryView(true);
+  byId('factory-to-map').onclick = ()=>setFactoryView(false);
+  byId('commission-link').onclick = ()=>{
+    setFactoryView(true);
+    byId('steam-heading').focus();
+    byId('steam-heading').scrollIntoView({block:'start'});
+  };
+  byId('dispatch-toggle').onchange = event=>{
+    const dispatch = event.target.checked;
+    factoryAction(()=>{ factory.dispatch = dispatch; });
+  };
+  setupRailControls();
+  if (location.hash==='#rail') setRailView();
+  else setFactoryView(location.hash==='#production');
+  setInterval(updateFactory,1000);
+}
+
+const ironPlanIds = new Set(['coke-ovens','blast-furnace','hand-forge','steam-house','rolling-floor','lathe-floor','hammer-floor','steam-header','press-floor']);
+const steamControls = new Map();
+const trialCards = new Map();
+
+function makePowerControl(plan) {
+  const row = factoryElement('li','steam-machine');
+  const label = document.createElement('label');
+  const toggle = document.createElement('input');
+  toggle.type = 'checkbox';
+  const labelText = factoryElement('span',null,plan.name);
+  label.append(toggle,labelText);
+  const demand = factoryElement('span','steam-demand',plan.power+' power');
+  const status = factoryElement('small','steam-machine-status');
+  row.append(label,demand,status);
+  byId('steam-machines').append(row);
+  toggle.onchange = ()=>{
+    const checked = toggle.checked;
+    factoryAction(()=>{
+      if (!setSteamPower(factory,plan,checked)) announceFactory('Release a steam valve to free up power.');
+    });
+  };
+  steamControls.set(plan.id,{row,toggle,status});
+}
+function makeTrialCard(trial) {
+  const card = factoryElement('article','trial-card');
+  const title = factoryElement('h4',null,trial.name);
+  const detail = factoryElement('p','machine-effect',trial.plans.map(id=>plansById.get(id).name).join(' + '));
+  const readout = factoryElement('p','trial-readout');
+  const progress = document.createElement('progress');
+  progress.max = trial.seconds;
+  progress.setAttribute('aria-label',trial.name+' sustained load');
+  const costs = factoryElement('ul','machine-costs');
+  const lines = quantities(trial.order).map(([id,count])=>{
+    const cell = document.createElement('li');
+    costs.append(cell);
+    return {id,count,cell};
+  });
+  const reward = factoryElement('p','machine-effect',trial.reward);
+  const button = factoryButton('Deliver goods',()=>factoryAction(()=>{
+    if (!deliverSteamOrder(factory,trial,earned)) return;
+    announceFactory(trial.name+' passed. '+trial.reward);
+    refresh();
+  }));
+  button.setAttribute('aria-label','Deliver goods for '+trial.name);
+  const next = factoryButton('Open The Steam District',()=>{
+    setFactoryView(false);
+    openChapter(11);
+    window.scrollTo(0,0);
+  });
+  next.hidden = true;
+  const actions = factoryElement('div','machine-actions');
+  actions.append(button,next);
+  card.append(title,detail,readout,progress,costs,reward,actions);
+  byId('steam-trials').append(card);
+  trialCards.set(trial.id,{card,readout,progress,costs,lines,reward,button,next});
+}
+function makeSteamControls() {
+  steamMachines.forEach(makePowerControl);
+  steamTrials.forEach(makeTrialCard);
+}
+function renderSteam() {
+  byId('iron-section').hidden = !earned.has('waterwheel');
+  if (!earned.has('waterwheel')) return;
+  const capacity = steamCapacity(factory);
+  const demand = reservedPower(factory);
+  const powered = poweredPlans(factory);
+  byId('steam-capacity').textContent = demand+' / '+capacity+' power assigned';
+  byId('steam-fuel').textContent = !capacity ? 'Build the Steam Engine House to open the steam valves.' :
+    stored(factory,'coke') || factory.steam.burn ? stored(factory,'coke')+' Coke in stock · 1 Coke per 4 seconds under load' : 'Boiler out of Coke. Power resumes when fuel arrives.';
+  for (const plan of steamMachines) {
+    const {row,toggle,status} = steamControls.get(plan.id);
+    const built = own(factory,plan.id);
+    const requested = factory.steam.selected.includes(plan.id);
+    toggle.checked = requested;
+    row.classList.toggle('steam-connected',powered.includes(plan.id));
+    toggle.disabled = !built || (!requested && demand+plan.power>capacity);
+    status.textContent = !built ? 'Build this machine below.' :
+      !requested && toggle.disabled ? 'Release '+(demand+plan.power-capacity)+' power to open this valve.' :
+      !requested ? 'Valve closed' : powered.includes(plan.id) ? 'Steam connected' : 'Waiting for boiler fuel';
+  }
+  for (const trial of steamTrials) {
+    const entry = trialCards.get(trial.id);
+    const available = trialAvailable(factory,trial,earned);
+    const commissioned = factory.steam.commissions.includes(trial.id);
+    const passed = trialProgress(factory,trial)>=trial.seconds;
+    const needed = trial.station && !earned.has(trial.station) ? items[trial.station][0] : 'Steam Engine House';
+    entry.card.classList.toggle('trial-passed',commissioned);
+    entry.readout.textContent = commissioned ? 'Commissioned' : !available ? 'Requires '+needed+'.' :
+      passed ? 'Load test passed.' : trialProgress(factory,trial)+' / '+trial.seconds+' consecutive seconds under load';
+    entry.progress.hidden = !available || commissioned;
+    entry.progress.value = trialProgress(factory,trial);
+    entry.costs.hidden = commissioned;
+    entry.button.hidden = commissioned;
+    entry.button.disabled = !available || !passed || !covers(factory,trial.order);
+    entry.next.hidden = !commissioned || trial.id!=='first-shift';
+    for (const {id,count,cell} of entry.lines) {
+      const amount = stored(factory,id);
+      cell.textContent = Math.min(amount,count)+' / '+count+' '+goods[id];
+      cell.classList.toggle('cost-ready',amount>=count);
+    }
+  }
+}
+
+const railPlanIds = new Set(['steel-plant','rail-plant','freight-engine','wheel-plant','housing-plant']);
+const freightCards = new Map();
+const stationCards = new Map();
+let railVisible = false;
+let latestFreightNotice = '';
+
+function optionValue(id,label) {
+  const option = document.createElement('option');
+  option.value = id;
+  option.textContent = label;
+  return option;
+}
+function readFreightForm() {
+  return ['rail-from','rail-to','rail-via','rail-good','rail-amount'].map((id,index)=>
+    index===4 ? Number(byId(id).value) : byId(id).value);
+}
+function announceRail(message) {
+  latestFreightNotice = message;
+  byId('rail-status').textContent = message;
+}
+function refreshRailOptions() {
+  const [from,to] = readFreightForm();
+  const goodSelect = byId('rail-good');
+  const lastGood = goodSelect.value;
+  goodSelect.replaceChildren(...(freightGoods[from]??[]).map(id=>optionValue(id,goods[id])));
+  if (freightGoods[from]?.includes(lastGood)) goodSelect.value = lastGood;
+  const viaSelect = byId('rail-via');
+  const lastVia = viaSelect.value;
+  viaSelect.replaceChildren(optionValue('','Fastest route'));
+  for (const [id,label] of Object.entries(freightStations)) {
+    if (findRailRoute(earned,from,to,id)) viaSelect.append(optionValue(id,'Via '+label));
+  }
+  if ([...viaSelect.options].some(option=>option.value===lastVia)) viaSelect.value = lastVia;
+}
+function setRailView() {
+  setFactoryView(false,true);
+  refreshRailOptions();
+  updateFactory();
+}
+function createFreightOrderCard(order) {
+  const card = factoryElement('article','rail-contract');
+  const title = factoryElement('h3',null,order.title);
+  const note = factoryElement('p',null,order.goal??'Repeatable freight contract.');
+  const amount = factoryElement('p');
+  const costs = factoryElement('ul','machine-costs');
+  const lines = order.needs.map(([station,good,count])=>{
+    const cell = document.createElement('li');
+    costs.append(cell);
+    return {station,good,count,cell};
+  });
+  const button = factoryButton('Claim payment',()=>factoryAction(()=>{
+    const credits = claimRailOrder(factory,order,earned);
+    if (!credits) return;
+    announceRail(order.title+' completed. Earned '+credits+' credits.');
+    refresh();
+  }));
+  button.setAttribute('aria-label','Claim payment for '+order.title);
+  card.append(title,note,amount,costs,button);
+  byId('rail-orders').append(card);
+  freightCards.set(order.id,{card,amount,costs,lines,button});
+}
+function setupRailControls() {
+  for (const [id,label] of Object.entries(freightStations)) {
+    if (freightGoods[id].length) byId('rail-from').append(optionValue(id,label));
+    byId('rail-to').append(optionValue(id,label));
+    const card = factoryElement('div','rail-station');
+    const title = factoryElement('strong',null,label);
+    const stock = document.createElement('small');
+    card.append(title,stock);
+    byId('rail-network').append(card);
+    stationCards.set(id,{card,stock});
+  }
+  byId('rail-from').value = 'steel';
+  byId('rail-to').value = 'machine';
+  refreshRailOptions();
+  byId('rail-form').oninput = event=>{
+    if (['rail-from','rail-to'].includes(event.target.id)) refreshRailOptions();
+    renderRail();
+  };
+  byId('rail-form').onsubmit = event=>{
+    event.preventDefault();
+    const values = readFreightForm();
+    factoryAction(()=>{
+      const quote = dispatchFreight(factory,earned,Date.now(),...values);
+      announceRail(quote.error || 'Train dispatched to '+freightStations[values[1]]+'.');
+    });
+  };
+  railOrders.forEach(createFreightOrderCard);
+  byId('rail-tab').onclick = setRailView;
+  byId('rail-link').onclick = setRailView;
+  byId('rail-to-production').onclick = ()=>setFactoryView(true);
+  byId('rail-charter').onclick = ()=>factoryAction(()=>{
+    if (buyCharter(factory)) announceRail('Charter purchased. Trade rank increased to '+factory.rail.rank+'.');
+  });
+  byId('rail-lease').onclick = ()=>factoryAction(()=>{
+    if (buyLocomotive(factory)) announceRail('Locomotive purchased. Your fleet can dispatch another train.');
+  });
+}
+function renderRail() {
+  const unlocked = own(factory,'freight-engine');
+  byId('rail-lock').hidden = unlocked;
+  byId('rail-content').hidden = !unlocked;
+  if (!unlocked) return;
+  const rail = factory.rail;
+  const fleet = 1+rail.spares;
+  byId('rail-status').textContent = latestFreightNotice;
+  byId('rail-totals').textContent = rail.trains.length+' / '+fleet+' trains in transit · '+rail.delivered+' units delivered';
+  byId('rail-money').textContent = rail.credits;
+  byId('rail-rank').textContent = 'Trade rank '+rail.rank+' · +'+rail.rank*20+'% contract payout';
+  byId('rail-charter').textContent = rail.rank===5 ? 'Maximum trade rank' : 'Buy charter · '+charterCost(factory)+' credits';
+  byId('rail-charter').disabled = rail.rank===5 || rail.credits<charterCost(factory);
+  byId('rail-lease').textContent = rail.spares===2 ? 'Fleet at capacity' : 'Buy locomotive · '+locomotiveCost(factory)+' credits';
+  byId('rail-lease').disabled = rail.spares===2 || rail.credits<locomotiveCost(factory);
+  const [from,to,via,good,amount] = readFreightForm();
+  for (const option of byId('rail-good').options) option.textContent = goods[option.value] + ' · ' + stored(factory,option.value)+' in stock';
+  const route = findRailRoute(earned,from,to,via);
+  railDiagramSelection = route;
+  drawRailDiagram(performance.now());
+  const quote = freightQuote(factory,earned,from,to,via,good,amount);
+  byId('rail-path').textContent = route ? route.path.map(id=>freightStations[id]).join(' → ')+
+    ' · '+route.seconds+'s · '+(route.path.length-1)+' Coke fuel' : '';
+  byId('rail-feedback').textContent = quote.error || 'Ready to dispatch.';
+  byId('rail-go').disabled = Boolean(quote.error);
+  for (const [id,{card,stock}] of stationCards) {
+    card.classList.toggle('on-route',Boolean(route?.path.includes(id)));
+    const items = quantities(rail.inbound[id]).filter(([,n])=>n>0).map(([key,n])=>n+' '+goods[key]);
+    stock.textContent = items.length ? items.join(', ') : 'No received freight';
+  }
+  const now = Date.now();
+  byId('rail-idle').hidden = Boolean(rail.trains.length);
+  byId('rail-transit').replaceChildren(...rail.trains.map(train=>{
+    const entry = factoryElement('li',null,train.amount+' '+goods[train.good]+' · '+Math.max(0,Math.ceil((train.arrival-now)/1000))+'s');
+    entry.append(factoryElement('small',null,train.path.map(id=>freightStations[id]).join(' → ')));
+    return entry;
+  }));
+  for (const order of railOrders) {
+    const card = freightCards.get(order.id);
+    const unlocked = orderUnlocked(factory,order,earned);
+    const complete = rail.done.includes(order.id);
+    card.card.hidden = !unlocked;
+    card.card.classList.toggle('complete',complete);
+    card.amount.textContent = complete ? 'Completed' : freightPayment(factory,order)+' credits';
+    card.costs.hidden = complete;
+    card.button.hidden = complete;
+    card.button.disabled = !orderReady(factory,order,earned);
+    for (const {station,good,count,cell} of card.lines) {
+      const available = railStock(factory,station,good);
+      cell.textContent = Math.min(available,count)+' / '+count+' '+goods[good]+' at '+freightStations[station];
+      cell.classList.toggle('cost-ready',available>=count);
+    }
+  }
+}
+
+const movementLanes = {outbound:[],inbound:[]};
+const playingMovements = new Set();
+const railPoints = {iron:[.12,.34],steel:[.37,.73],machine:[.63,.34],depot:[.88,.73]};
+let railDiagramSelection = null;
+
+function animateTransfer(direction,planId,good,amount,station) {
+  const line = movementLanes[direction];
+  if (line.length>=4) return;
+  const plan = plansById.get(planId);
+  line.push({label:amount+' '+goods[good],
+    source:direction==='outbound'?plan.name:station?freightStations[station]+' warehouse':'Stockpile',
+    destination:direction==='outbound'?'Stockpile':plan.name});
+}
+function playMovement(direction) {
+  const line = movementLanes[direction];
+  if (!line.length || playingMovements.has(direction)) return;
+  const next = line.shift();
+  const row = byId('movement-'+direction);
+  row.querySelector('.movement-from').textContent = next.source;
+  row.querySelector('.movement-to').textContent = next.destination;
+  row.querySelector('.movement-good').textContent = next.label;
+  if (motion.matches || document.hidden) {
+    line.length = 0;
+    return;
+  }
+  playingMovements.add(direction);
+  const walker = row.querySelector('.carrier');
+  walker.hidden = false;
+  const animation = walker.animate([{left:'2%'},{left:'calc(100% - 20px)'}],{duration:1150,easing:'linear'});
+  animation.finished.catch(()=>{}).then(()=>{
+    walker.hidden = true;
+    playingMovements.delete(direction);
+    if (factoryVisible) playMovement(direction);
+  });
+}
+function railDiagramLine(ctx,a,b,highlight) {
+  const dx=b.x-a.x,dy=b.y-a.y,length=Math.hypot(dx,dy);
+  const nx=-dy/length,ny=dx/length;
+  ctx.strokeStyle=highlight?'#a48a62':'#4e514a';
+  ctx.lineWidth=2.5;
+  ctx.beginPath();
+  for (let d=0;d<=length;d+=11) {
+    const x=a.x+dx*d/length,y=a.y+dy*d/length;
+    ctx.moveTo(x-8*nx,y-8*ny);
+    ctx.lineTo(x+8*nx,y+8*ny);
+  }
+  ctx.stroke();
+  ctx.strokeStyle=highlight?'#e9bd83':'#849084';
+  ctx.lineWidth=1.5;
+  for (const side of [-4,4]) {
+    ctx.beginPath();
+    ctx.moveTo(a.x+side*nx,a.y+side*ny);
+    ctx.lineTo(b.x+side*nx,b.y+side*ny);
+    ctx.stroke();
+  }
+}
+function trainPositions(train,now,points) {
+  const distances = train.path.slice(1).map((to,i)=>{
+    const from = train.path[i];
+    return railEdges.find(([a,b])=>a===from&&b===to||a===to&&b===from)?.[2]??1;
+  });
+  const duration = distances.reduce((a,b)=>a+b,0);
+  let time = Math.min(duration,Math.max(0,duration-(train.arrival-now)/1000));
+  return distances.map((seconds,i)=>{
+    const a=points[train.path[i]],b=points[train.path[i+1]];
+    const ratio=Math.max(0,Math.min(1,time/seconds));
+    time -= seconds;
+    return {ratio,x:a.x+(b.x-a.x)*ratio,y:a.y+(b.y-a.y)*ratio,angle:Math.atan2(b.y-a.y,b.x-a.x)};
+  }).find(part=>part.ratio<1)??{...points[train.to],angle:0};
+}
+function drawLocomotive(ctx,point,index,time) {
+  ctx.save();
+  ctx.translate(point.x,point.y);
+  ctx.rotate(point.angle);
+  ctx.fillStyle=index%2?'#b9f4cb':'#ffc58c';
+  ctx.fillRect(-13,-9,22,10);
+  ctx.fillRect(-12,-15,8,8);
+  ctx.fillRect(5,-14,3,7);
+  ctx.fillStyle='#29302b';
+  ctx.fillRect(-10,-13,4,4);
+  ctx.fillRect(-18,-7,5,8);
+  for (const x of [-9,4]) {
+    ctx.beginPath();
+    ctx.arc(x,2,4,0,Math.PI*2);
+    ctx.fill();
+  }
+  ctx.fillStyle='#e6dcc4';
+  if (!motion.matches) {
+    const phase=(time/115)%5;
+    ctx.globalAlpha=.65-phase*.1;
+    ctx.beginPath();
+    ctx.arc(6-phase*2,-17-phase,1.7+phase*.25,0,Math.PI*2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+function drawRailDiagram(time) {
+  const canvas=byId('rail-diagram');
+  const width=canvas.clientWidth,height=canvas.clientHeight;
+  if (!width || !height) return;
+  const ratio=Math.min(devicePixelRatio||1,2);
+  if (canvas.width!==Math.round(width*ratio)||canvas.height!==Math.round(height*ratio)) {
+    canvas.width=Math.round(width*ratio);
+    canvas.height=Math.round(height*ratio);
+  }
+  const ctx=canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.setTransform(ratio,0,0,ratio,0,0);
+  ctx.clearRect(0,0,width,height);
+  const points=Object.fromEntries(Object.entries(railPoints).map(([id,[x,y]])=>[id,{x:x*width,y:y*height}]));
+  const path=railDiagramSelection?.path??[];
+  for (const [a,b,,needs] of railEdges) {
+    if (needs&&!earned.has(needs)) continue;
+    const ia=path.indexOf(a),ib=path.indexOf(b);
+    railDiagramLine(ctx,points[a],points[b],ia>=0&&ib>=0&&Math.abs(ia-ib)===1);
+  }
+  ctx.textAlign='center';
+  ctx.font='600 '+(width<420?10:12)+'px system-ui';
+  for (const [id,{x,y}] of Object.entries(points)) {
+    ctx.fillStyle=path.includes(id)?'#ffc58c':'#a9b7a9';
+    ctx.beginPath();
+    ctx.arc(x,y,6,0,Math.PI*2);
+    ctx.fill();
+    ctx.fillStyle='#eaf0ea';
+    ctx.fillText(freightStations[id],x,y+(id==='iron'||id==='machine'?-16:24));
+  }
+  const now=Date.now();
+  factory.rail.trains.forEach((train,index)=>{
+    const sample=motion.matches?Math.floor(now/1000)*1000:now;
+    drawLocomotive(ctx,trainPositions(train,sample,points),index,time);
+  });
+}
+function tickLogistics(time) {
+  if (railVisible&&!document.hidden && !motion.matches && factory.rail.trains.length) drawRailDiagram(time);
+  requestAnimationFrame(tickLogistics);
+}
+
+function savePayload() {
+  return {format:'kilnworks-save-v1',campaign:{chapter,earned:[...earned],progress},factory};
+}
+function validSave(data) {
+  return data?.format==='kilnworks-save-v1' && Number.isInteger(data.campaign?.chapter) &&
+    Array.isArray(data.campaign?.earned) && Array.isArray(data.campaign?.progress) &&
+    Array.isArray(data.factory?.built) && data.factory.stock && typeof data.factory.stock==='object';
+}
+function importSave(data) {
+  if (!validSave(data)) throw new Error('Choose a Kilnworks save file.');
+  const oldCampaign=localStorage.getItem(storageKey);
+  const oldFactory=localStorage.getItem(factoryKey);
+  try {
+    localStorage.setItem(storageKey,JSON.stringify(data.campaign));
+    localStorage.setItem(factoryKey,JSON.stringify(data.factory));
+  } catch (error) {
+    for (const [key,value] of [[storageKey,oldCampaign],[factoryKey,oldFactory]]) {
+      if (value===null) localStorage.removeItem(key);
+      else localStorage.setItem(key,value);
+    }
+    throw error;
+  }
+}
+function setupPortableSaves() {
+  const dialog=byId('save-dialog');
+  const status=byId('save-status');
+  const picker=byId('save-file');
+  byId('open-saves').onclick=()=>{ status.textContent=''; dialog.showModal(); };
+  byId('save-export').onclick=()=>{
+    updateFactory();
+    const blob=new Blob([JSON.stringify(savePayload())],{type:'application/json'});
+    const url=URL.createObjectURL(blob);
+    const link=document.createElement('a');
+    link.href=url;
+    link.download='kilnworks-save.json';
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+    status.textContent='Save file exported.';
+  };
+  byId('save-import').onclick=async ()=>{
+    const file=picker.files?.[0];
+    if (!file || file.size>1000000) { status.textContent='Choose a Kilnworks JSON save under 1 MB.'; return; }
+    try {
+      const data=JSON.parse(await file.text());
+      if (!validSave(data)) { status.textContent='This file is not a Kilnworks save.'; return; }
+      if (!window.confirm('Replace the save in this browser with the selected file?')) return;
+      importSave(data);
+      location.reload();
+    } catch {
+      status.textContent='Could not import the save. Check the file and browser storage permissions.';
+    }
+  };
+}
+
+prepareGuide();
+setup();
+openChapter(chapter);
+new ResizeObserver(fit).observe(viewport);
+requestAnimationFrame(tick);
+setupFactory();
+setupPortableSaves();
+new ResizeObserver(()=>{
+  if (railVisible) drawRailDiagram(performance.now());
+}).observe(byId('rail-diagram'));
+requestAnimationFrame(tickLogistics);
+</script>
+</body>
+</html>
