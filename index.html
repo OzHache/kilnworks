@@ -158,12 +158,30 @@
 .save-buttons input{width:100%;color:var(--dim);margin-bottom:5px}
 @media(prefers-reduced-motion:reduce){.carrier i,.carrier::before,.carrier::after,.steam-machine.steam-connected::before{animation:none}}
 
+#grid-diagram{display:block;width:100%;height:184px;background:#1a241e;border:1px solid #415d49;border-radius:8px;margin-bottom:9px}
+.grid-generators,.grid-switches{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:6px}
+.grid-generators{margin-bottom:9px}.grid-generators span,.grid-switch{font-size:13px;padding:7px;border-radius:6px;border:1px solid var(--line);background:#1d2822}
+.grid-switch{display:flex;justify-content:space-between;gap:8px;align-items:start}
+.grid-switch label,.grid-mode{display:flex;align-items:center;gap:5px}
+.grid-switch input,.grid-mode input{accent-color:var(--mint);margin:0}
+.grid-switch small,.grid-load small{display:block;font-size:12px;color:var(--dim)}
+.grid-switch.energized{border-color:#5c8969}
+.grid-load{display:grid;grid-template-columns:minmax(0,1fr) minmax(78px,max-content);gap:6px;border-top:1px solid var(--line);padding:9px 0;font-size:14px}
+.grid-load strong{display:block}
+.grid-load-actions{display:flex;align-items:center;flex-wrap:wrap;gap:5px;justify-content:end}
+.grid-load-actions button{padding:3px 6px;font-size:12px}
+.grid-mode{grid-column:1/-1;color:var(--gold);font-size:13px}
+.grid-stock{display:grid;grid-template-columns:1fr auto;gap:5px;margin:8px 0 12px;font-size:13px}
+.grid-stock dd{font:700 14px ui-monospace,monospace;color:var(--mint);margin:0}
+.grid-order progress{height:7px;width:100%;display:block;accent-color:var(--mint);margin:5px 0}
+.mode-switch{width:auto;max-width:100%;flex-wrap:wrap;justify-self:start}
+
 </style>
 </head>
 <body>
 <main class="shell">
 <header class="top"><div class="brand"><span class="mark" aria-hidden="true">⌘</span>Kilnworks</div><div class="top-actions"><button class="subtle" id="open-saves">Saves</button><button class="subtle" id="open-guide">Recipe book</button><button class="subtle" id="reset">Restart map</button></div></header>
-<nav class="mode-switch" aria-label="Game view"><button id="map-tab" aria-pressed="true">Discovery map</button><button id="factory-tab" aria-pressed="false">Production</button><button id="rail-tab" aria-pressed="false">Rail freight</button></nav>
+<nav class="mode-switch" aria-label="Game view"><button id="map-tab" aria-pressed="true">Discovery map</button><button id="factory-tab" aria-pressed="false">Production</button><button id="rail-tab" aria-pressed="false">Rail freight</button><button id="grid-tab" aria-pressed="false">Power grid</button></nav>
 <div id="map-screen">
 <nav class="chapter-controls" aria-label="Workshop navigation"><label>Workshop <select id="chapter"></select></label><span class="chapter-total" id="total"></span></nav>
 <div class="intro"><div><div class="eyebrow" id="level-number"></div><h1 id="level-title"></h1></div><p id="level-caption"></p></div>
@@ -177,7 +195,7 @@
 <footer class="board-foot"><p class="status" id="status" role="status">Overlap two pieces or select them one at a time.</p><button class="small-button" id="hint">Get a hint</button></footer>
 </section>
 <aside class="sidebar" aria-label="Level progress">
-<div class="goal" id="goal"><div class="eyebrow" id="goal-label">Level goal</div><div class="goal-row" id="goal-row"></div><p id="goal-text"></p><button class="small-button" id="next" hidden>Next workshop</button><button class="small-button" id="commission-link" hidden>Go to commissioning</button><button class="small-button" id="rail-link" hidden>Go to Rail freight</button></div>
+<div class="goal" id="goal"><div class="eyebrow" id="goal-label">Level goal</div><div class="goal-row" id="goal-row"></div><p id="goal-text"></p><button class="small-button" id="next" hidden>Next workshop</button><button class="small-button" id="commission-link" hidden>Go to commissioning</button><button class="small-button" id="rail-link" hidden>Go to Rail freight</button><button class="small-button" id="grid-link" hidden>Go to Power grid</button></div>
 <section class="section"><h2>Tools</h2><ol id="tools"></ol><p class="tool-note">Unlocked tools carry forward.</p></section>
 <section class="section"><h2>Unlocked ingredients</h2><ol id="ingredients"></ol><p class="empty" id="ingredients-empty">Find ingredients to use in later workshops.</p></section>
 <section class="section section-needed" id="needed" hidden><h2>Undiscovered supplies</h2><div class="missing-list" id="missing"></div></section>
@@ -224,6 +242,7 @@
           <div id="iron-buildings" class="factory-grid"></div>
         </section>
 
+        <section class="factory-group" id="grid-build-group" hidden><h2>Electrical works</h2><div id="grid-buildings" class="factory-grid"></div></section>
         <section class="factory-group" id="rail-build-group" hidden><h2>Steel and rail buildings</h2><div class="factory-grid" id="rail-buildings"></div></section>
         <section class="factory-group"><h2>Workshops</h2><div class="factory-grid" id="factory-workshops"></div></section>
         <section class="factory-group"><h2>Machine upgrades</h2><div class="factory-grid" id="factory-upgrades"></div></section>
@@ -272,8 +291,29 @@
   </div>
 </section>
 
+<section id="grid-screen" class="factory-screen" aria-labelledby="electrical-title" hidden>
+  <div class="factory-intro"><div><h1 id="electrical-title">Power grid</h1><p>Close switches to connect workshops. Give essential machines priority when supply is tight.</p></div><div class="factory-summary" id="grid-total"></div></div>
+  <section class="factory-lock" id="grid-lock"><h2>Discover the Dynamo to open the grid</h2><p>Complete the Industrial Revolution and open The Dynamo in the discovery map.</p></section>
+  <div id="grid-content" hidden>
+    <p id="grid-status" class="factory-notice" role="status"></p>
+    <div class="rail-grid electrical-layout">
+      <div>
+        <section class="rail-panel" aria-labelledby="grid-switches-title">
+          <h2 id="grid-switches-title">Grid connections</h2>
+          <canvas id="grid-diagram" aria-hidden="true"></canvas>
+          <div class="grid-generators" id="grid-generators"></div>
+          <div class="grid-switches" id="grid-switches"></div>
+        </section>
+        <section class="rail-panel" aria-labelledby="grid-loads-title"><h2 id="grid-loads-title">Workshop loads</h2><p class="machine-effect">Higher priority machines draw power first. Mass production increases both output and electricity demand.</p><div id="grid-loads"></div></section>
+        <section class="rail-panel" aria-labelledby="grid-orders-title"><h2 id="grid-orders-title">Grid commissioning</h2><div class="rail-orders" id="grid-orders"></div></section>
+      </div>
+      <aside class="rail-panel" aria-labelledby="grid-stock-title"><h2 id="grid-stock-title">Factory goods</h2><dl id="grid-stock" class="grid-stock"></dl><button id="grid-to-production" class="small-button">Open Production</button></aside>
+    </div>
+  </div>
+</section>
+
 </main>
-<dialog id="guide" class="guide" aria-labelledby="guide-title"><header><h2 id="guide-title">Recipe book</h2><form method="dialog"><button class="small-button">Close</button></form></header><p>Open a workshop to reveal its 20 recipes.</p><div id="guide-levels"></div></dialog>
+<dialog id="guide" class="guide" aria-labelledby="guide-title"><header><h2 id="guide-title">Recipe book</h2><form method="dialog"><button class="small-button">Close</button></form></header><p>Open a workshop to reveal its recipes.</p><div id="guide-levels"></div></dialog>
 <dialog id="save-dialog" class="guide" aria-labelledby="save-title"><header><h2 id="save-title">Saves</h2><form method="dialog"><button class="small-button">Close</button></form></header><p>Export your progress or move it to another browser or site.</p><div class="save-buttons"><button class="small-button" id="save-export">Export save</button></div><div class="save-buttons"><label for="save-file">Kilnworks save file</label><input id="save-file" type="file" accept=".json,application/json"><button class="small-button" id="save-import">Import save</button></div><p id="save-status" role="status"></p></dialog>
 <script>
 'use strict';
@@ -662,6 +702,166 @@ const levels = [
     {"inputs": ["ink", "brass-tag"], "result": "inventory-label"},
     {"inputs": ["inventory-label", "rate-book"], "result": "stock-account"},
     {"inputs": ["stock-account", "freight-exchange"], "result": "merchant-register"}
+  ]},
+  {title: "The Dynamo", goal: "dynamo", starters: ["magnetite", "copper-wire", "silk", "iron-core", "rubber", "shellac", "water"], imports: ["steel-shaft", "stone-hammer", "waterwheel", "powered-lathe", "steam-manifold", "steel-plate"], requiresOrder: "market-opening", recipes: [
+    {"inputs": ["magnetite", "steel-shaft"], "result": "magnet-blank"},
+    {"inputs": ["magnet-blank", "stone-hammer"], "result": "permanent-magnet"},
+    {"inputs": ["copper-wire", "silk"], "result": "insulated-wire"},
+    {"inputs": ["insulated-wire", "iron-core"], "result": "field-coil"},
+    {"inputs": ["permanent-magnet", "field-coil"], "result": "magnetic-assembly"},
+    {"inputs": ["magnetic-assembly", "waterwheel"], "result": "dynamo", "hint": "Let the wheel turn a coil through a magnetic field."},
+    {"inputs": ["iron-core", "powered-lathe"], "result": "laminated-core-blank"},
+    {"inputs": ["laminated-core-blank", "shellac"], "result": "insulated-core"},
+    {"inputs": ["insulated-core", "field-coil"], "result": "stator"},
+    {"inputs": ["steel-shaft", "insulated-wire"], "result": "rotor-winding"},
+    {"inputs": ["rotor-winding", "shellac"], "result": "armature"},
+    {"inputs": ["armature", "dynamo"], "result": "generator-rotor"},
+    {"inputs": ["insulated-wire", "rubber"], "result": "rubber-cable"},
+    {"inputs": ["copper-wire", "shellac"], "result": "varnished-wire"},
+    {"inputs": ["varnished-wire", "silk"], "result": "fine-winding"},
+    {"inputs": ["permanent-magnet", "iron-core"], "result": "horseshoe-magnet"},
+    {"inputs": ["horseshoe-magnet", "copper-wire"], "result": "magnet-coil"},
+    {"inputs": ["magnet-coil", "waterwheel"], "result": "test-current"},
+    {"inputs": ["test-current", "copper-wire"], "result": "live-conductor"},
+    {"inputs": ["live-conductor", "rubber"], "result": "guarded-lead"},
+    {"inputs": ["dynamo", "steam-manifold"], "result": "turbogenerator"},
+    {"inputs": ["dynamo", "steel-plate"], "result": "generator-housing"},
+    {"inputs": ["generator-housing", "rubber-cable"], "result": "wired-generator-case"},
+    {"inputs": ["copper-wire", "powered-lathe"], "result": "commutator-segments"},
+    {"inputs": ["commutator-segments", "steel-shaft"], "result": "commutator"},
+    {"inputs": ["commutator", "armature"], "result": "brushed-armature"},
+    {"inputs": ["brushed-armature", "stator"], "result": "assembled-generator"},
+    {"inputs": ["assembled-generator", "water"], "result": "cooled-generator"},
+    {"inputs": ["insulated-core", "steel-plate"], "result": "core-clamp"},
+    {"inputs": ["core-clamp", "field-coil"], "result": "mounted-winding"}
+  ]},
+  {title: "The Distribution Grid", goal: "grid-substation", starters: ["porcelain", "glass-rod", "timber", "tar", "brass-strip", "fuse-wire", "wire"], imports: ["kiln", "rubber-cable", "steel-plate", "stator", "insulated-wire", "steam-press", "powered-lathe", "dynamo", "copper-sheet"], gridOrder: "first-circuit", recipes: [
+    {"inputs": ["porcelain", "kiln"], "result": "porcelain-insulator"},
+    {"inputs": ["porcelain-insulator", "timber"], "result": "distribution-pole"},
+    {"inputs": ["distribution-pole", "rubber-cable"], "result": "pole-line"},
+    {"inputs": ["pole-line", "steel-plate"], "result": "grid-frame"},
+    {"inputs": ["stator", "insulated-wire"], "result": "transformer-winding"},
+    {"inputs": ["transformer-winding", "steel-plate"], "result": "step-transformer"},
+    {"inputs": ["step-transformer", "grid-frame"], "result": "grid-substation", "hint": "Put a transformer into a frame connected to the line."},
+    {"inputs": ["grid-substation", "pole-line"], "result": "feeder-circuit"},
+    {"inputs": ["grid-substation", "rubber-cable"], "result": "underground-feeder"},
+    {"inputs": ["tar", "rubber-cable"], "result": "buried-cable"},
+    {"inputs": ["porcelain-insulator", "glass-rod"], "result": "glazed-insulator"},
+    {"inputs": ["glazed-insulator", "tar"], "result": "weatherproof-insulator"},
+    {"inputs": ["brass-strip", "insulated-wire"], "result": "switch-contact"},
+    {"inputs": ["switch-contact", "porcelain-insulator"], "result": "disconnect-switch"},
+    {"inputs": ["disconnect-switch", "fuse-wire"], "result": "fused-switch"},
+    {"inputs": ["fused-switch", "grid-substation"], "result": "protected-substation"},
+    {"inputs": ["step-transformer", "fuse-wire"], "result": "transformer-fuse"},
+    {"inputs": ["tar", "timber"], "result": "preserved-pole"},
+    {"inputs": ["preserved-pole", "porcelain-insulator"], "result": "heavy-utility-pole"},
+    {"inputs": ["heavy-utility-pole", "pole-line"], "result": "long-feeder"},
+    {"inputs": ["wire", "steam-press"], "result": "wire-guide"},
+    {"inputs": ["wire-guide", "powered-lathe"], "result": "wire-drawing-die"},
+    {"inputs": ["wire-drawing-die", "dynamo"], "result": "wire-mill"},
+    {"inputs": ["wire-mill", "copper-sheet"], "result": "drawn-copper-cable"},
+    {"inputs": ["drawn-copper-cable", "porcelain-insulator"], "result": "cable-terminal"},
+    {"inputs": ["cable-terminal", "brass-strip"], "result": "busbar-connector"},
+    {"inputs": ["brass-strip", "steam-press"], "result": "busbar"},
+    {"inputs": ["busbar", "fused-switch"], "result": "distribution-board"},
+    {"inputs": ["distribution-board", "cable-terminal"], "result": "workshop-feed"},
+    {"inputs": ["workshop-feed", "buried-cable"], "result": "service-connection"}
+  ]},
+  {title: "The Motor Works", goal: "induction-motor", starters: ["copper-rod", "graphite", "rubber", "bronze", "grease", "cotton-tape"], imports: ["powered-lathe", "steel-shaft", "stator", "dynamo", "steel-plate", "axle-bearing", "steam-hammer", "commutator", "rubber-cable", "insulated-wire", "busbar", "steam-press", "fused-switch"], requiresGrid: "first-circuit", gridOrder: "motor-service", recipes: [
+    {"inputs": ["copper-rod", "powered-lathe"], "result": "copper-rotor-bar"},
+    {"inputs": ["copper-rotor-bar", "steel-shaft"], "result": "cage-rotor"},
+    {"inputs": ["stator", "cage-rotor"], "result": "motor-core"},
+    {"inputs": ["motor-core", "dynamo"], "result": "induction-motor", "hint": "Use the grid and a magnetic field to turn the rotor."},
+    {"inputs": ["induction-motor", "steel-plate"], "result": "motor-bed"},
+    {"inputs": ["motor-bed", "axle-bearing"], "result": "motor-mount"},
+    {"inputs": ["copper-rod", "steam-hammer"], "result": "copper-end-ring"},
+    {"inputs": ["copper-end-ring", "cage-rotor"], "result": "reinforced-rotor"},
+    {"inputs": ["bronze", "powered-lathe"], "result": "bronze-motor-bearing"},
+    {"inputs": ["bronze-motor-bearing", "grease"], "result": "lubricated-motor-bearing"},
+    {"inputs": ["lubricated-motor-bearing", "steel-shaft"], "result": "supported-shaft"},
+    {"inputs": ["supported-shaft", "motor-mount"], "result": "aligned-motor"},
+    {"inputs": ["graphite", "copper-rod"], "result": "brush-blank"},
+    {"inputs": ["brush-blank", "commutator"], "result": "brush-assembly"},
+    {"inputs": ["brush-assembly", "rubber-cable"], "result": "wired-brush-gear"},
+    {"inputs": ["grease", "bronze"], "result": "bearing-lubricant"},
+    {"inputs": ["cotton-tape", "insulated-wire"], "result": "bundled-winding"},
+    {"inputs": ["bundled-winding", "stator"], "result": "retaped-stator"},
+    {"inputs": ["retaped-stator", "motor-core"], "result": "rewound-motor"},
+    {"inputs": ["rubber", "motor-mount"], "result": "vibration-pad"},
+    {"inputs": ["vibration-pad", "aligned-motor"], "result": "isolated-motor"},
+    {"inputs": ["induction-motor", "steel-shaft"], "result": "motor-drive"},
+    {"inputs": ["motor-drive", "busbar"], "result": "powered-machine-bay"},
+    {"inputs": ["motor-drive", "powered-lathe"], "result": "electric-lathe"},
+    {"inputs": ["motor-drive", "steam-press"], "result": "motorized-press"},
+    {"inputs": ["induction-motor", "fused-switch"], "result": "starter-circuit"},
+    {"inputs": ["starter-circuit", "rubber-cable"], "result": "fitted-starter"},
+    {"inputs": ["fitted-starter", "isolated-motor"], "result": "shop-motor"},
+    {"inputs": ["motor-drive", "steel-shaft"], "result": "synchronized-drive"},
+    {"inputs": ["synchronized-drive", "bearing-lubricant"], "result": "running-drive"}
+  ]},
+  {title: "The Assembly Floor", goal: "assembly-line", starters: ["crate-wood", "card-stock", "enamel", "bolt-blank", "spring-steel", "oil"], imports: ["induction-motor", "steel-rail", "motor-drive", "steel-plate", "powered-lathe", "motorized-press", "steel-shaft", "steam-press"], requiresGrid: "motor-service", gridOrder: "production-shift", recipes: [
+    {"inputs": ["induction-motor", "steel-rail"], "result": "conveyor-frame"},
+    {"inputs": ["motor-drive", "steel-rail"], "result": "powered-conveyor"},
+    {"inputs": ["powered-conveyor", "steel-plate"], "result": "conveyor-bed"},
+    {"inputs": ["bolt-blank", "powered-lathe"], "result": "standard-bolt"},
+    {"inputs": ["steel-plate", "motorized-press"], "result": "punched-housing-panel"},
+    {"inputs": ["punched-housing-panel", "standard-bolt"], "result": "standard-housing"},
+    {"inputs": ["standard-housing", "conveyor-bed"], "result": "line-fixture"},
+    {"inputs": ["line-fixture", "powered-conveyor"], "result": "assembly-line", "hint": "Put a repeatable fixture on the moving line."},
+    {"inputs": ["assembly-line", "standard-bolt"], "result": "bolt-batch"},
+    {"inputs": ["assembly-line", "standard-housing"], "result": "housing-batch"},
+    {"inputs": ["assembly-line", "card-stock"], "result": "order-card"},
+    {"inputs": ["order-card", "crate-wood"], "result": "work-order-crate"},
+    {"inputs": ["crate-wood", "standard-bolt"], "result": "parts-bin"},
+    {"inputs": ["parts-bin", "powered-conveyor"], "result": "feed-bin"},
+    {"inputs": ["feed-bin", "line-fixture"], "result": "timed-feed"},
+    {"inputs": ["spring-steel", "steel-shaft"], "result": "return-spring"},
+    {"inputs": ["return-spring", "line-fixture"], "result": "spring-fixture"},
+    {"inputs": ["spring-fixture", "standard-housing"], "result": "clamped-housing"},
+    {"inputs": ["enamel", "standard-housing"], "result": "painted-housing"},
+    {"inputs": ["oil", "standard-bolt"], "result": "oiled-bolt"},
+    {"inputs": ["oiled-bolt", "painted-housing"], "result": "fitted-casing"},
+    {"inputs": ["card-stock", "painted-housing"], "result": "labelled-housing"},
+    {"inputs": ["labelled-housing", "parts-bin"], "result": "packed-housing"},
+    {"inputs": ["enamel", "steam-press"], "result": "stamped-enamel-badge"},
+    {"inputs": ["stamped-enamel-badge", "fitted-casing"], "result": "branded-casing"},
+    {"inputs": ["motor-drive", "line-fixture"], "result": "indexing-drive"},
+    {"inputs": ["indexing-drive", "feed-bin"], "result": "indexed-hopper"},
+    {"inputs": ["indexed-hopper", "assembly-line"], "result": "indexed-line"},
+    {"inputs": ["indexed-line", "work-order-crate"], "result": "scheduled-batch"},
+    {"inputs": ["scheduled-batch", "packed-housing"], "result": "finished-lot"}
+  ]},
+  {title: "The Electric City", goal: "grid-control-room", starters: ["meter-glass", "steel-spring", "bakelite", "chalk", "paper-roll", "nickel-strip"], imports: ["busbar", "step-transformer", "fused-switch", "insulated-wire", "permanent-magnet", "indexing-drive", "grid-substation", "standard-housing", "induction-motor", "assembly-line", "rubber-cable"], requiresGrid: "production-shift", gridOrder: "city-grid", recipes: [
+    {"inputs": ["busbar", "step-transformer"], "result": "switchyard-bus"},
+    {"inputs": ["fused-switch", "steel-spring"], "result": "protective-breaker"},
+    {"inputs": ["protective-breaker", "switchyard-bus"], "result": "grid-relay", "hint": "Connect protected switching to the distribution bus."},
+    {"inputs": ["meter-glass", "insulated-wire"], "result": "meter-coil-assembly"},
+    {"inputs": ["meter-coil-assembly", "permanent-magnet"], "result": "power-meter"},
+    {"inputs": ["power-meter", "grid-relay"], "result": "metered-feeder"},
+    {"inputs": ["metered-feeder", "indexing-drive"], "result": "load-desk"},
+    {"inputs": ["load-desk", "grid-substation"], "result": "grid-control-room", "hint": "Connect the metered load desk to the substation."},
+    {"inputs": ["grid-control-room", "power-meter"], "result": "district-readout"},
+    {"inputs": ["power-meter", "paper-roll"], "result": "meter-record"},
+    {"inputs": ["meter-record", "chalk"], "result": "load-markup"},
+    {"inputs": ["load-markup", "grid-relay"], "result": "switching-schedule"},
+    {"inputs": ["bakelite", "busbar"], "result": "insulated-bus-enclosure"},
+    {"inputs": ["insulated-bus-enclosure", "protective-breaker"], "result": "indoor-breaker-box"},
+    {"inputs": ["nickel-strip", "fused-switch"], "result": "nickel-contact-switch"},
+    {"inputs": ["nickel-contact-switch", "meter-glass"], "result": "enclosed-switch"},
+    {"inputs": ["bakelite", "standard-housing"], "result": "appliance-case"},
+    {"inputs": ["appliance-case", "induction-motor"], "result": "electric-fan"},
+    {"inputs": ["electric-fan", "assembly-line"], "result": "fan-batch"},
+    {"inputs": ["electric-fan", "rubber-cable"], "result": "corded-fan"},
+    {"inputs": ["corded-fan", "power-meter"], "result": "tested-fan"},
+    {"inputs": ["bakelite", "grid-relay"], "result": "relay-panel"},
+    {"inputs": ["relay-panel", "protective-breaker"], "result": "protection-rack"},
+    {"inputs": ["protection-rack", "switchyard-bus"], "result": "protected-switchyard"},
+    {"inputs": ["grid-control-room", "paper-roll"], "result": "usage-log"},
+    {"inputs": ["usage-log", "power-meter"], "result": "district-meter-report"},
+    {"inputs": ["meter-glass", "grid-substation"], "result": "inspection-port"},
+    {"inputs": ["inspection-port", "chalk"], "result": "inspection-mark"},
+    {"inputs": ["switching-schedule", "assembly-line"], "result": "staggered-shift"},
+    {"inputs": ["staggered-shift", "tested-fan"], "result": "certified-appliance-lot"}
   ]}
 ];
 const definitions = {
@@ -1063,7 +1263,181 @@ const definitions = {
   "express-freight": ["Express Freight", "project"],
   "inventory-label": ["Inventory Label", "project"],
   "stock-account": ["Stock Account", "project"],
-  "merchant-register": ["Merchant Register", "project"]
+  "merchant-register": ["Merchant Register", "project"],
+  "magnetite": ["Magnetite", "ingredient"],
+  "copper-wire": ["Copper Wire", "ingredient"],
+  "silk": ["Silk", "ingredient"],
+  "iron-core": ["Iron Core", "ingredient"],
+  "shellac": ["Shellac", "ingredient"],
+  "magnet-blank": ["Magnet Blank", "project"],
+  "permanent-magnet": ["Permanent Magnet", "ingredient"],
+  "insulated-wire": ["Insulated Wire", "ingredient"],
+  "field-coil": ["Field Coil", "ingredient"],
+  "magnetic-assembly": ["Magnetic Assembly", "project"],
+  "dynamo": ["Dynamo", "tool"],
+  "laminated-core-blank": ["Laminated Core Blank", "project"],
+  "insulated-core": ["Insulated Core", "project"],
+  "stator": ["Stator", "ingredient"],
+  "rotor-winding": ["Rotor Winding", "project"],
+  "armature": ["Armature", "ingredient"],
+  "generator-rotor": ["Generator Rotor", "project"],
+  "rubber-cable": ["Rubber Cable", "ingredient"],
+  "varnished-wire": ["Varnished Wire", "project"],
+  "fine-winding": ["Fine Winding", "project"],
+  "horseshoe-magnet": ["Horseshoe Magnet", "project"],
+  "magnet-coil": ["Magnet Coil", "project"],
+  "test-current": ["Test Current", "project"],
+  "live-conductor": ["Live Conductor", "project"],
+  "guarded-lead": ["Guarded Lead", "project"],
+  "turbogenerator": ["Turbogenerator", "tool"],
+  "generator-housing": ["Generator Housing", "project"],
+  "wired-generator-case": ["Wired Generator Case", "project"],
+  "commutator-segments": ["Commutator Segments", "project"],
+  "commutator": ["Commutator", "ingredient"],
+  "brushed-armature": ["Brushed Armature", "project"],
+  "assembled-generator": ["Assembled Generator", "project"],
+  "cooled-generator": ["Cooled Generator", "project"],
+  "core-clamp": ["Core Clamp", "project"],
+  "mounted-winding": ["Mounted Winding", "project"],
+  "porcelain": ["Porcelain", "ingredient"],
+  "glass-rod": ["Glass Rod", "ingredient"],
+  "tar": ["Tar", "ingredient"],
+  "brass-strip": ["Brass Strip", "ingredient"],
+  "fuse-wire": ["Fuse Wire", "ingredient"],
+  "porcelain-insulator": ["Porcelain Insulator", "ingredient"],
+  "distribution-pole": ["Distribution Pole", "project"],
+  "pole-line": ["Pole Line", "project"],
+  "grid-frame": ["Grid Frame", "project"],
+  "transformer-winding": ["Transformer Winding", "project"],
+  "step-transformer": ["Step Transformer", "ingredient"],
+  "grid-substation": ["Grid Substation", "tool"],
+  "feeder-circuit": ["Feeder Circuit", "project"],
+  "underground-feeder": ["Underground Feeder", "project"],
+  "buried-cable": ["Buried Cable", "project"],
+  "glazed-insulator": ["Glazed Insulator", "project"],
+  "weatherproof-insulator": ["Weatherproof Insulator", "project"],
+  "switch-contact": ["Switch Contact", "project"],
+  "disconnect-switch": ["Disconnect Switch", "ingredient"],
+  "fused-switch": ["Fused Switch", "ingredient"],
+  "protected-substation": ["Protected Substation", "project"],
+  "transformer-fuse": ["Transformer Fuse", "project"],
+  "preserved-pole": ["Preserved Pole", "project"],
+  "heavy-utility-pole": ["Heavy Utility Pole", "project"],
+  "long-feeder": ["Long Feeder", "project"],
+  "wire-guide": ["Wire Guide", "project"],
+  "wire-drawing-die": ["Wire Drawing Die", "project"],
+  "wire-mill": ["Wire Mill", "tool"],
+  "drawn-copper-cable": ["Drawn Copper Cable", "project"],
+  "cable-terminal": ["Cable Terminal", "project"],
+  "busbar-connector": ["Busbar Connector", "project"],
+  "busbar": ["Busbar", "ingredient"],
+  "distribution-board": ["Distribution Board", "project"],
+  "workshop-feed": ["Workshop Feed", "project"],
+  "service-connection": ["Service Connection", "project"],
+  "copper-rod": ["Copper Rod", "ingredient"],
+  "cotton-tape": ["Cotton Tape", "ingredient"],
+  "copper-rotor-bar": ["Copper Rotor Bar", "project"],
+  "cage-rotor": ["Cage Rotor", "ingredient"],
+  "motor-core": ["Motor Core", "project"],
+  "induction-motor": ["Induction Motor", "tool"],
+  "motor-bed": ["Motor Bed", "project"],
+  "motor-mount": ["Motor Mount", "project"],
+  "copper-end-ring": ["Copper End Ring", "project"],
+  "reinforced-rotor": ["Reinforced Rotor", "project"],
+  "bronze-motor-bearing": ["Bronze Motor Bearing", "project"],
+  "lubricated-motor-bearing": ["Lubricated Motor Bearing", "project"],
+  "supported-shaft": ["Supported Shaft", "project"],
+  "aligned-motor": ["Aligned Motor", "project"],
+  "brush-blank": ["Brush Blank", "project"],
+  "brush-assembly": ["Brush Assembly", "project"],
+  "wired-brush-gear": ["Wired Brush Gear", "project"],
+  "bearing-lubricant": ["Bearing Lubricant", "project"],
+  "bundled-winding": ["Bundled Winding", "project"],
+  "retaped-stator": ["Retaped Stator", "project"],
+  "rewound-motor": ["Rewound Motor", "project"],
+  "vibration-pad": ["Vibration Pad", "project"],
+  "isolated-motor": ["Isolated Motor", "project"],
+  "motor-drive": ["Motor Drive", "tool"],
+  "powered-machine-bay": ["Powered Machine Bay", "project"],
+  "electric-lathe": ["Electric Lathe", "project"],
+  "motorized-press": ["Motorized Press", "tool"],
+  "starter-circuit": ["Starter Circuit", "project"],
+  "fitted-starter": ["Fitted Starter", "project"],
+  "shop-motor": ["Shop Motor", "project"],
+  "synchronized-drive": ["Synchronized Drive", "project"],
+  "running-drive": ["Running Drive", "project"],
+  "crate-wood": ["Crate Wood", "ingredient"],
+  "card-stock": ["Card Stock", "ingredient"],
+  "enamel": ["Enamel", "ingredient"],
+  "bolt-blank": ["Bolt Blank", "ingredient"],
+  "spring-steel": ["Spring Steel", "ingredient"],
+  "oil": ["Oil", "ingredient"],
+  "conveyor-frame": ["Conveyor Frame", "project"],
+  "powered-conveyor": ["Powered Conveyor", "ingredient"],
+  "conveyor-bed": ["Conveyor Bed", "project"],
+  "standard-bolt": ["Standard Bolt", "project"],
+  "punched-housing-panel": ["Punched Housing Panel", "project"],
+  "standard-housing": ["Standard Housing", "ingredient"],
+  "line-fixture": ["Line Fixture", "project"],
+  "assembly-line": ["Assembly Line", "tool"],
+  "bolt-batch": ["Bolt Batch", "project"],
+  "housing-batch": ["Housing Batch", "project"],
+  "order-card": ["Order Card", "project"],
+  "work-order-crate": ["Work Order Crate", "project"],
+  "parts-bin": ["Parts Bin", "project"],
+  "feed-bin": ["Feed Bin", "project"],
+  "timed-feed": ["Timed Feed", "project"],
+  "return-spring": ["Return Spring", "project"],
+  "spring-fixture": ["Spring Fixture", "project"],
+  "clamped-housing": ["Clamped Housing", "project"],
+  "painted-housing": ["Painted Housing", "project"],
+  "oiled-bolt": ["Oiled Bolt", "project"],
+  "fitted-casing": ["Fitted Casing", "project"],
+  "labelled-housing": ["Labelled Housing", "project"],
+  "packed-housing": ["Packed Housing", "project"],
+  "stamped-enamel-badge": ["Stamped Enamel Badge", "project"],
+  "branded-casing": ["Branded Casing", "project"],
+  "indexing-drive": ["Indexing Drive", "ingredient"],
+  "indexed-hopper": ["Indexed Hopper", "project"],
+  "indexed-line": ["Indexed Line", "project"],
+  "scheduled-batch": ["Scheduled Batch", "project"],
+  "finished-lot": ["Finished Lot", "project"],
+  "meter-glass": ["Meter Glass", "ingredient"],
+  "steel-spring": ["Steel Spring", "ingredient"],
+  "bakelite": ["Bakelite", "ingredient"],
+  "chalk": ["Chalk", "ingredient"],
+  "paper-roll": ["Paper Roll", "ingredient"],
+  "nickel-strip": ["Nickel Strip", "ingredient"],
+  "switchyard-bus": ["Switchyard Bus", "project"],
+  "protective-breaker": ["Protective Breaker", "project"],
+  "grid-relay": ["Grid Relay", "tool"],
+  "meter-coil-assembly": ["Meter Coil Assembly", "project"],
+  "power-meter": ["Power Meter", "ingredient"],
+  "metered-feeder": ["Metered Feeder", "project"],
+  "load-desk": ["Load Desk", "project"],
+  "grid-control-room": ["Grid Control Room", "tool"],
+  "district-readout": ["District Readout", "project"],
+  "meter-record": ["Meter Record", "project"],
+  "load-markup": ["Load Markup", "project"],
+  "switching-schedule": ["Switching Schedule", "project"],
+  "insulated-bus-enclosure": ["Insulated Bus Enclosure", "project"],
+  "indoor-breaker-box": ["Indoor Breaker Box", "project"],
+  "nickel-contact-switch": ["Nickel Contact Switch", "project"],
+  "enclosed-switch": ["Enclosed Switch", "project"],
+  "appliance-case": ["Appliance Case", "project"],
+  "electric-fan": ["Electric Fan", "ingredient"],
+  "fan-batch": ["Fan Batch", "project"],
+  "corded-fan": ["Corded Fan", "project"],
+  "tested-fan": ["Tested Fan", "project"],
+  "relay-panel": ["Relay Panel", "project"],
+  "protection-rack": ["Protection Rack", "project"],
+  "protected-switchyard": ["Protected Switchyard", "project"],
+  "usage-log": ["Usage Log", "project"],
+  "district-meter-report": ["District Meter Report", "project"],
+  "inspection-port": ["Inspection Port", "project"],
+  "inspection-mark": ["Inspection Mark", "project"],
+  "staggered-shift": ["Staggered Shift", "project"],
+  "certified-appliance-lot": ["Certified Appliance Lot", "project"]
 };
 const unlockSources = {
   "mortar": 0,
@@ -1128,7 +1502,35 @@ const unlockSources = {
   "steam-locomotive": 14,
   "gauge-standard": 14,
   "signal-box": 15,
-  "freight-exchange": 16
+  "freight-exchange": 16,
+  "permanent-magnet": 17,
+  "insulated-wire": 17,
+  "field-coil": 17,
+  "dynamo": 17,
+  "stator": 17,
+  "armature": 17,
+  "rubber-cable": 17,
+  "turbogenerator": 17,
+  "commutator": 17,
+  "porcelain-insulator": 18,
+  "step-transformer": 18,
+  "grid-substation": 18,
+  "disconnect-switch": 18,
+  "fused-switch": 18,
+  "wire-mill": 18,
+  "busbar": 18,
+  "cage-rotor": 19,
+  "induction-motor": 19,
+  "motor-drive": 19,
+  "motorized-press": 19,
+  "powered-conveyor": 20,
+  "standard-housing": 20,
+  "assembly-line": 20,
+  "indexing-drive": 20,
+  "grid-relay": 21,
+  "power-meter": 21,
+  "grid-control-room": 21,
+  "electric-fan": 21
 };
 const appearances = {
   tool: ['⚒','#654732','#ffc58c'],
@@ -1206,6 +1608,7 @@ function refreshFurthest() {
     const next = levels[furthest+1];
     if (next.commission && !factory.steam.commissions.includes(next.commission)) break;
     if (next.requiresOrder && !factory.rail.done.includes(next.requiresOrder)) break;
+    if (next.requiresGrid && !factory.grid.done.includes(next.requiresGrid)) break;
     furthest++;
   }
 }
@@ -1389,12 +1792,22 @@ function refresh() {
   if (needsFreight) {
     byId('goal-label').textContent = 'Freight contract required';
     byId('goal-text').textContent = 'Complete '+freight.title+' in Rail freight.';
-  } else if (won && chapter===levels.length-1) {
+  } else if (won && level.order==='market-opening') {
     byId('goal-label').textContent = 'Industrial Revolution complete';
-    byId('goal-text').textContent = 'Keep trading or finish your discovery maps.';
+    byId('goal-text').textContent = 'The Dynamo is now available.';
   }
   byId('commission-link').hidden = !needsCommission;
   byId('rail-link').hidden = !needsFreight;
+  const electrical = gridOrders.find(order=>order.id===level.gridOrder);
+  const needsGrid = won && electrical && !factory.grid.done.includes(electrical.id);
+  byId('grid-link').hidden = !needsGrid;
+  if (needsGrid) {
+    byId('goal-label').textContent = 'Grid commissioning required';
+    byId('goal-text').textContent = 'Complete '+electrical.title+' in Power grid.';
+  } else if (won && level.gridOrder==='city-grid') {
+    byId('goal-label').textContent = 'Electrification complete';
+    byId('goal-text').textContent = 'The city grid has passed its acceptance test.';
+  }
   byId('next').hidden = !won || chapter >= furthest;
   byId('hint').disabled = finished;
   drawLines();
@@ -1660,7 +2073,8 @@ const goods = {
   lens:'Polished Lens', print:'Printed Sheet', part:'Machine Module',
   coke:'Coke', ironBar:'Wrought Iron Bar', hammeredPlate:'Hammered Iron Plate', roughFitting:'Rough Fitting',
   rolledPlate:'Rolled Iron Plate', precisionFitting:'Precision Fitting', pressedPanel:'Pressed Panel', forgedCoupling:'Forged Coupling',
-  industrialSteel:'Steel Plate', steelRail:'Steel Rail', trainWheelset:'Wheelset', machineHousing:'Machine Housing'
+  industrialSteel:'Steel Plate', steelRail:'Steel Rail', trainWheelset:'Wheelset', machineHousing:'Machine Housing',
+  gridCable:'Copper Cable', electricMotor:'Electric Motor', standardUnit:'Standard Assembly', electricFan:'Electric Fan'
 };
 const factoryPlans = [
   {id:'yard',name:'Kiln Yard',mark:'♨',station:'kiln',cost:{},jobs:[
@@ -1676,7 +2090,7 @@ const factoryPlans = [
     {good:'glass',seconds:5}
   ]},
   {id:'foundry',name:'Copper Foundry',mark:'◈',station:'forge',cost:{brick:8,tile:4},jobs:[
-    {good:'copper',seconds:6}
+    {good:'copper',seconds:6,yield:2}
   ]},
   {id:'joinery',name:'Joinery Shop',mark:'▣',station:'workbench',cost:{brick:6,tile:4},jobs:[
     {good:'board',seconds:4},{good:'frame',seconds:9,inputs:{board:2,copper:1}}
@@ -1747,6 +2161,24 @@ const factoryPlans = [
   ]},
   {id:'housing-plant',name:'Housing Shop',mark:'▧',station:'freight-exchange',requires:'wheel-plant',cost:{industrialSteel:8,steelRail:6,part:2},jobs:[
     {good:'machineHousing',seconds:8,inputs:{precisionFitting:1},freight:['machine','industrialSteel',1]}
+  ]},
+  {id:'hydro-generator',name:'Hydro Generator',mark:'≈',station:'dynamo',requires:'waterworks',cost:{part:3,copper:8,industrialSteel:9},
+    effect:'Supplies 5 electricity units from water power.'},
+  {id:'turbine-generator',name:'Steam Turbogenerator',mark:'≋',station:'turbogenerator',requires:'steam-header',cost:{part:4,pressedPanel:8,industrialSteel:10},
+    effect:'Supplies up to 7 electricity units. Burns one Coke per six seconds of use.'},
+  {id:'grid-switchyard',name:'Distribution Substation',mark:'╋',station:'grid-substation',cost:{glass:5,copper:6,industrialSteel:8},
+    effect:'Connects the generators to workshop feeders.'},
+  {id:'wireworks',name:'Wire Mill',mark:'⟲',station:'wire-mill',requires:'grid-switchyard',cost:{part:2,industrialSteel:8},electric:2,node:'wire',jobs:[
+    {good:'gridCable',seconds:5,yield:4,inputs:{copper:1}}
+  ]},
+  {id:'motorworks',name:'Electric Motor Works',mark:'◎',station:'induction-motor',requires:'grid-switchyard',cost:{gridCable:8,industrialSteel:8,part:3},electric:3,node:'motor',jobs:[
+    {good:'electricMotor',seconds:7,yield:2,inputs:{gridCable:2,industrialSteel:1}}
+  ]},
+  {id:'electric-assembly',name:'Assembly Line',mark:'▥',station:'assembly-line',requires:'motorworks',cost:{electricMotor:8,gridCable:10,part:4},electric:3,node:'assembly',jobs:[
+    {good:'standardUnit',seconds:7,yield:4,inputs:{electricMotor:1,industrialSteel:1},mass:{draw:5,yield:8,inputs:{electricMotor:2,industrialSteel:2}}}
+  ]},
+  {id:'applianceworks',name:'Appliance Works',mark:'✳',station:'electric-fan',requires:'electric-assembly',cost:{standardUnit:12,electricMotor:4,part:3},electric:2,node:'wire',jobs:[
+    {good:'electricFan',seconds:7,yield:3,inputs:{standardUnit:1,gridCable:1},mass:{draw:3,yield:6,inputs:{standardUnit:2,gridCable:2}}}
   ]}
 ];
 const plansById = new Map(factoryPlans.map(plan=>[plan.id,plan]));
@@ -1966,9 +2398,140 @@ function buyLocomotive(state) {
   return true;
 }
 
+const gridNodes = {
+  hydro:'Hydro Generator', turbine:'Steam Turbogenerator', yard:'Substation',
+  wire:'Wire District', motor:'Motor Works', assembly:'Assembly District'
+};
+const gridEdges = [
+  {id:'hydro-main',a:'hydro',b:'yard',capacity:5},
+  {id:'steam-main',a:'turbine',b:'yard',capacity:7},
+  {id:'wire-feeder',a:'yard',b:'wire',capacity:4},
+  {id:'motor-feeder',a:'yard',b:'motor',capacity:4},
+  {id:'assembly-feeder',a:'yard',b:'assembly',capacity:6},
+  {id:'hydro-bypass',a:'hydro',b:'wire',capacity:3,station:'grid-relay'},
+  {id:'wire-tie',a:'wire',b:'motor',capacity:3,station:'grid-relay'},
+  {id:'assembly-tie',a:'motor',b:'assembly',capacity:3,station:'grid-relay'}
+];
+const electricPlants = factoryPlans.filter(plan=>plan.electric);
+const gridOrders = [
+  {id:'first-circuit',title:'First Circuit',station:'grid-substation',machines:['wireworks'],seconds:8,cost:{gridCable:12},reward:'Opens The Motor Works.'},
+  {id:'motor-service',title:'Motor Service',station:'induction-motor',machines:['wireworks','motorworks'],seconds:10,cost:{electricMotor:10},reward:'Opens The Assembly Floor.'},
+  {id:'production-shift',title:'Production Shift',station:'assembly-line',machines:['electric-assembly'],mass:['electric-assembly'],seconds:10,cost:{standardUnit:24},reward:'Opens The Electric City.'},
+  {id:'city-grid',title:'City Grid Acceptance',station:'grid-control-room',machines:['electric-assembly','applianceworks','motorworks'],mass:['electric-assembly','applianceworks'],
+    sources:['hydro','turbine'],tip:'Stockpile cable and motors before raising the three test workshops to the top of the power priority.',seconds:16,cost:{standardUnit:30,electricFan:18},reward:'Completes the electrification era.'}
+];
+function emptyGrid() {
+  return {closed:[],priority:electricPlants.map(plan=>plan.id),mass:[],done:[],trials:{},burn:0};
+}
+function restoreGrid(saved) {
+  const state=emptyGrid();
+  if (!saved || typeof saved!=='object') return state;
+  const ids=state.priority;
+  if (Array.isArray(saved.closed)) state.closed=[...new Set(saved.closed.filter(id=>gridEdges.some(edge=>edge.id===id)))];
+  if (Array.isArray(saved.priority)) state.priority=[...new Set([...saved.priority.filter(id=>ids.includes(id)),...ids])];
+  if (Array.isArray(saved.mass)) state.mass=[...new Set(saved.mass.filter(id=>electricPlants.some(plan=>plan.id===id&&plan.jobs[0].mass)))];
+  if (Array.isArray(saved.done)) state.done=[...new Set(saved.done.filter(id=>gridOrders.some(order=>order.id===id)))];
+  for (const order of gridOrders) {
+    const seconds=saved.trials?.[order.id];
+    if (Number.isInteger(seconds)) state.trials[order.id]=Math.max(0,Math.min(order.seconds,seconds));
+  }
+  if (Number.isInteger(saved.burn)) state.burn=Math.max(0,Math.min(5,saved.burn));
+  return state;
+}
+function gridNodeBuilt(state,node) {
+  if (node==='hydro') return own(state,'hydro-generator');
+  if (node==='turbine') return own(state,'turbine-generator');
+  if (node==='yard') return own(state,'grid-switchyard');
+  return electricPlants.some(plan=>plan.node===node&&own(state,plan.id));
+}
+function edgeReady(state,stations,edge) {
+  return (!edge.station||stations.has(edge.station)) && gridNodeBuilt(state,edge.a)&&gridNodeBuilt(state,edge.b);
+}
+function plantDemand(state,plan) {
+  return state.grid.mass.includes(plan.id) ? plan.jobs[0].mass.draw : plan.electric;
+}
+function electricalJob(state,job) {
+  return job.mass && state.grid.mass.includes(job.plan) ? {...job,yield:job.mass.yield,inputs:job.mass.inputs} : job;
+}
+function findFeederPath(links,capacity,supply,target) {
+  const open=Object.keys(supply).filter(id=>supply[id]>0).map(id=>({node:id,source:id,edges:[]}));
+  const visited=new Set(open.map(entry=>entry.node));
+  for (let i=0;i<open.length;i++) {
+    const current=open[i];
+    if (current.node===target) return current;
+    for (const edge of links) {
+      if (!capacity[edge.id]) continue;
+      const next=edge.a===current.node?edge.b:edge.b===current.node?edge.a:null;
+      if (next===null||visited.has(next)) continue;
+      visited.add(next);
+      open.push({node:next,source:current.source,edges:[...current.edges,edge.id]});
+    }
+  }
+  return null;
+}
+function allocateGrid(state,stations) {
+  const maximum={hydro:own(state,'hydro-generator')?5:0,turbine:own(state,'turbine-generator')&&(state.grid.burn||stored(state,'coke'))?7:0};
+  const links=gridEdges.filter(edge=>state.grid.closed.includes(edge.id)&&edgeReady(state,stations,edge));
+  let capacity=Object.fromEntries(links.map(edge=>[edge.id,edge.capacity]));
+  let supply={...maximum};
+  const powered=[];
+  const watts={};
+  for (const id of state.grid.priority) {
+    const plan=plansById.get(id);
+    if (!own(state,id)||!enabled(state,plan.jobs[0].good)) continue;
+    let demand=plantDemand(state,plan);
+    const available={...capacity}, generation={...supply};
+    while (demand>0) {
+      const path=findFeederPath(links,available,generation,plan.node);
+      if (!path) break;
+      const load=Math.min(demand,generation[path.source],...path.edges.map(edge=>available[edge]));
+      generation[path.source]-=load;
+      for (const edge of path.edges) available[edge]-=load;
+      demand-=load;
+    }
+    if (!demand) {
+      capacity=available;
+      supply=generation;
+      powered.push(id);
+      watts[id]=plantDemand(state,plan);
+    }
+  }
+  const flows=Object.fromEntries(links.map(edge=>[edge.id,edge.capacity-capacity[edge.id]]));
+  const used={hydro:maximum.hydro-supply.hydro,turbine:maximum.turbine-supply.turbine};
+  return {maximum,used,flows,powered,watts};
+}
+function fuelGrid(state,grid) {
+  if (!grid.used.turbine) return;
+  if (!state.grid.burn) {
+    state.stock.coke-=1;
+    state.grid.burn=6;
+  }
+  state.grid.burn--;
+}
+function gridOrderAvailable(state,stations,order) {
+  return stations.has(order.station) && order.machines.every(id=>own(state,id));
+}
+function recordGridTrials(state,stations,working,grid) {
+  for (const order of gridOrders) {
+    const progress=state.grid.trials[order.id]??0;
+    if (progress>=order.seconds || !gridOrderAvailable(state,stations,order)) continue;
+    const passed=order.machines.every(id=>working.has(id)) &&
+      (order.mass??[]).every(id=>state.grid.mass.includes(id)) &&
+      (order.sources??[]).every(source=>grid.used[source]>0);
+    state.grid.trials[order.id]=passed?progress+1:0;
+  }
+}
+function finishGridOrder(state,stations,order) {
+  if (state.grid.done.includes(order.id)||!gridOrderAvailable(state,stations,order)||
+      (state.grid.trials[order.id]??0)<order.seconds||!covers(state,order.cost)) return false;
+  for (const [good,count] of quantities(order.cost)) state.stock[good]-=count;
+  state.grid.done.push(order.id);
+  return true;
+}
+
 function emptyFactory(now) {
   return {built:[],stock:{},progress:{},paused:[],queue:[],dispatch:true,clock:now,
-    steam:{selected:[],burn:0,trials:{},commissions:[]},rail:emptyRail()};
+    steam:{selected:[],burn:0,trials:{},commissions:[]},rail:emptyRail(),grid:emptyGrid()};
 }
 function restoreFactory(saved,now) {
   const state = emptyFactory(now);
@@ -1994,6 +2557,7 @@ function restoreFactory(saved,now) {
     if (Array.isArray(steam?.commissions) && steam.commissions.includes(trial.id)) state.steam.commissions.push(trial.id);
   }
   state.rail = restoreRail(saved.rail);
+  state.grid = restoreGrid(saved.grid);
   return state;
 }
 function availablePlan(state,plan,stations) {
@@ -2006,9 +2570,10 @@ function buildPlan(state,plan,stations) {
   state.queue = state.queue.filter(id=>id!==plan.id);
   return true;
 }
-function activeJobs(state,powered=poweredPlans(state)) {
+function activeJobs(state,powered=poweredPlans(state),electric=[]) {
   return [...jobByGood.values()].filter(job=>own(state,job.plan)&&enabled(state,job.good)&&
-    (!plansById.get(job.plan).power || powered.includes(job.plan)));
+    (!plansById.get(job.plan).power || powered.includes(job.plan)) &&
+    (!plansById.get(job.plan).electric || electric.includes(job.plan))).map(job=>electricalJob(state,job));
 }
 function dispatcherActive(state) {
   return own(state,'dispatcher') && state.dispatch;
@@ -2020,7 +2585,7 @@ function queuedProject(state,stations) {
 function reserveFor(state,stations) {
   return queuedProject(state,stations)?.cost ?? {};
 }
-function boostTarget(state,stations,jobs=activeJobs(state)) {
+function boostTarget(state,stations,jobs=activeJobs(state,poweredPlans(state),allocateGrid(state,stations).powered)) {
   if (!dispatcherActive(state)) return null;
   const demand = new Map();
   const reserve = reserveFor(state,stations);
@@ -2072,11 +2637,17 @@ function advanceFactory(state,now,stations,onMove) {
     const reserve = reserveFor(state,stations);
     const powered = poweredPlans(state);
     burnSteam(state,powered);
-    const jobs = activeJobs(state,powered);
+    const grid=allocateGrid(state,stations);
+    fuelGrid(state,grid);
+    const jobs = activeJobs(state,powered,grid.powered);
+    const gridWorking=new Set();
     const boost = boostTarget(state,stations,jobs);
     const working = new Set();
     for (const job of jobs) {
-      if (powered.includes(job.plan) && inputBatches(state,job,reserve)>=1) working.add(job.plan);
+      if (inputBatches(state,job,reserve)>=1) {
+        if (powered.includes(job.plan)) working.add(job.plan);
+        if (grid.powered.includes(job.plan)) gridWorking.add(job.plan);
+      }
       const speed = 1/cycleLength(state,job,boost);
       let progress = (state.progress[job.good]??0)+speed;
       while (progress>=1-1e-9) {
@@ -2099,6 +2670,7 @@ function advanceFactory(state,now,stations,onMove) {
       state.progress[job.good] = Math.max(0,progress);
     }
     creditSteamTrials(state,stations,working);
+    recordGridTrials(state,stations,gridWorking,grid);
   }
   state.clock += elapsed*1000;
   return true;
@@ -2140,16 +2712,21 @@ function factoryButton(text,action) {
   button.onclick = action;
   return button;
 }
-function setFactoryView(show,rail=false) {
+function setFactoryView(show,rail=false,grid=false) {
   factoryVisible = show;
   railVisible = rail;
+  gridVisible = grid;
+  byId('grid-screen').hidden = !grid;
+  byId('grid-tab').setAttribute('aria-pressed',String(grid));
   byId('rail-screen').hidden = !rail;
   byId('rail-tab').setAttribute('aria-pressed',String(rail));
-  byId('map-screen').hidden = show || rail;
+  byId('map-screen').hidden = show || rail || grid;
   byId('factory-screen').hidden = !show;
-  byId('map-tab').setAttribute('aria-pressed',String(!show && !rail));
+  byId('map-tab').setAttribute('aria-pressed',String(!show && !rail && !grid));
   byId('factory-tab').setAttribute('aria-pressed',String(show));
   if (show) {
+    updateFactory();
+  } else if (grid) {
     updateFactory();
   } else if (!rail) {
     refresh();
@@ -2165,6 +2742,7 @@ function updateFactory() {
     playMovement('inbound');
   }
   if (railVisible) renderRail();
+  if (gridVisible) renderGrid();
 }
 function factoryAction(action) {
   updateFactory();
@@ -2172,6 +2750,7 @@ function factoryAction(action) {
   saveFactory();
   if (factoryVisible) renderFactory();
   if (railVisible) renderRail();
+  if (gridVisible) renderGrid();
 }
 function announceFactory(text) {
   byId('factory-status').textContent = text;
@@ -2247,7 +2826,7 @@ function makePlanCard(plan) {
   const actions = factoryElement('div','machine-actions');
   actions.append(build,queue);
   card.append(title,effect,gate,costs,list,actions);
-  const section = railPlanIds.has(plan.id) ? 'rail-buildings' : ironPlanIds.has(plan.id) ? 'iron-buildings' :
+  const section = gridPlanIds.has(plan.id) ? 'grid-buildings' : railPlanIds.has(plan.id) ? 'rail-buildings' : ironPlanIds.has(plan.id) ? 'iron-buildings' :
     plan.jobs && plan.id!=='assembly' ? 'factory-workshops' : 'factory-upgrades';
   byId(section).append(card);
   cards.set(plan.id,{card,state,gate,costs,prices,list,rows,actions,build,queue});
@@ -2258,6 +2837,8 @@ function renderFactory() {
   byId('factory-content').hidden = !canEnter;
   if (!canEnter) return;
   renderSteam();
+  byId('grid-build-group').hidden = !earned.has('dynamo');
+  const electrical=allocateGrid(factory,earned);
   byId('rail-build-group').hidden = !factory.steam.commissions.includes('district-shift');
   const boost = boostTarget(factory,earned);
   const reservation = reserveFor(factory,earned);
@@ -2308,7 +2889,7 @@ function renderFactory() {
     }
     item.list.hidden = !item.rows.size;
     for (const [id,row] of item.rows) {
-      const job = jobByGood.get(id), running = enabled(factory,id);
+      const job = electricalJob(factory,jobByGood.get(id)), running = enabled(factory,id);
       const inputs = quantities(job.inputs).map(([good,count])=>count+' '+goods[good]);
       if (job.freight) {
         const [station,good,count] = job.freight;
@@ -2318,7 +2899,8 @@ function renderFactory() {
       const seconds = Number(cycleLength(factory,job,boost).toFixed(1));
       const amount = possibleOutput(factory,job,reservation)*(job.yield??1);
       const planned = (own(factory,'loader') ? 2 : 1)*(job.yield??1);
-      const powerStatus = plan.power && !poweredPlans(factory).includes(plan.id) ?
+      const powerStatus = plan.electric && !electrical.powered.includes(plan.id) ? 'Waiting for grid power' :
+        plan.power && !poweredPlans(factory).includes(plan.id) ?
         factory.steam.selected.includes(plan.id) ? 'Waiting for boiler fuel' : 'Steam valve closed' : '';
       row.status.textContent = !built ? 'Produces in '+seconds+'s'+(description ? ' · Uses '+description : '') :
         !running ? 'Paused' : powerStatus ? powerStatus : !amount ? (stockLimit-stored(factory,id)<(job.yield??1) ? 'Stock full' : 'Waiting for inputs') :
@@ -2350,7 +2932,9 @@ function setupFactory() {
     factoryAction(()=>{ factory.dispatch = dispatch; });
   };
   setupRailControls();
-  if (location.hash==='#rail') setRailView();
+  setupGridUI();
+  if (location.hash==='#grid') showGrid();
+  else if (location.hash==='#rail') setRailView();
   else setFactoryView(location.hash==='#production');
   setInterval(updateFactory,1000);
 }
@@ -2802,6 +3386,229 @@ function setupPortableSaves() {
   };
 }
 
+const gridPlanIds=new Set(['hydro-generator','turbine-generator','grid-switchyard','wireworks','motorworks','electric-assembly','applianceworks']);
+const gridPositions={hydro:[.15,.24],turbine:[.15,.76],yard:[.43,.5],wire:[.68,.2],motor:[.85,.5],assembly:[.68,.8]};
+const gridSwitches=new Map();
+const gridLoads=new Map();
+const gridOrderCards=new Map();
+const gridStockLabels=new Map();
+let gridVisible=false;
+
+function showGrid() {
+  setFactoryView(false,false,true);
+  byId('electrical-title').scrollIntoView({block:'nearest'});
+}
+function gridMessage(text) { byId('grid-status').textContent=text; }
+
+function makeGridSwitch(edge) {
+  const row=factoryElement('div','grid-switch');
+  const toggle=document.createElement('input');
+  toggle.type='checkbox';
+  const name=gridNodes[edge.a]+' – '+gridNodes[edge.b];
+  const label=document.createElement('label');
+  label.append(toggle,factoryElement('span',null,name));
+  const load=document.createElement('small');
+  row.append(label,load);
+  toggle.onchange=event=>{
+    const checked=event.target.checked;
+    factoryAction(()=>{
+      if (!edgeReady(factory,earned,edge)) return;
+      if (checked&&!factory.grid.closed.includes(edge.id)) factory.grid.closed.push(edge.id);
+      if (!checked) factory.grid.closed=factory.grid.closed.filter(id=>id!==edge.id);
+    });
+  };
+  gridSwitches.set(edge.id,{row,toggle,load});
+  byId('grid-switches').append(row);
+}
+function shiftGridPriority(id,direction) {
+  const priority=factory.grid.priority;
+  const index=priority.indexOf(id);
+  for(let target=index+direction;target>=0&&target<priority.length;target+=direction) {
+    if (!own(factory,priority[target])) continue;
+    [priority[index],priority[target]]=[priority[target],priority[index]];
+    break;
+  }
+}
+function makeGridLoad(plan) {
+  const row=factoryElement('div','grid-load');
+  const details=factoryElement('div');
+  const name=factoryElement('strong',null,plan.name);
+  const state=factoryElement('small');
+  details.append(name,state);
+  const actions=factoryElement('div','grid-load-actions');
+  const up=factoryButton('Raise',()=>factoryAction(()=>shiftGridPriority(plan.id,-1)));
+  const down=factoryButton('Lower',()=>factoryAction(()=>shiftGridPriority(plan.id,1)));
+  up.setAttribute('aria-label','Raise '+plan.name+' priority');
+  down.setAttribute('aria-label','Lower '+plan.name+' priority');
+  const pause=factoryButton('Pause',()=>factoryAction(()=>{
+    const good=plan.jobs[0].good;
+    if (enabled(factory,good)) factory.paused.push(good);
+    else factory.paused=factory.paused.filter(id=>id!==good);
+  }));
+  actions.append(up,down,pause);
+  row.append(details,actions);
+  let toggle;
+  if (plan.jobs[0].mass) {
+    const label=factoryElement('label','grid-mode');
+    toggle=document.createElement('input');
+    toggle.type='checkbox';
+    const mass=plan.jobs[0].mass;
+    label.append(toggle,factoryElement('span',null,'Mass production · '+mass.yield+' per batch, '+mass.draw+' power'));
+    toggle.setAttribute('aria-label','Mass production for '+plan.name);
+    toggle.onchange=event=>{
+      const checked=event.target.checked;
+      factoryAction(()=>{
+        if (checked&&!factory.grid.mass.includes(plan.id)) factory.grid.mass.push(plan.id);
+        if (!checked) factory.grid.mass=factory.grid.mass.filter(id=>id!==plan.id);
+      });
+    };
+    row.append(label);
+  }
+  gridLoads.set(plan.id,{row,name,state,up,down,pause,toggle});
+}
+function makeGridOrder(order) {
+  const card=factoryElement('article','rail-contract grid-order');
+  const title=factoryElement('h3',null,order.title);
+  const loads=factoryElement('p',null,order.machines.map(id=>plansById.get(id).name).join(' + '));
+  const requirement=factoryElement('p',null,[
+    order.mass?.length ? 'Mass mode on '+order.mass.map(id=>plansById.get(id).name).join(' and ')+'.' : '',
+    order.sources?.length ? 'Both generators must feed the grid.' : ''
+  ].filter(Boolean).join(' '));
+  requirement.hidden=!requirement.textContent;
+  const readout=factoryElement('p');
+  const meter=document.createElement('progress');
+  meter.max=order.seconds;
+  meter.setAttribute('aria-label',order.title+' load test');
+  const costs=factoryElement('ul','machine-costs');
+  const cells=quantities(order.cost).map(([good,amount])=>{
+    const cell=document.createElement('li');
+    costs.append(cell);
+    return {good,amount,cell};
+  });
+  const finish=factoryButton('Deliver goods',()=>factoryAction(()=>{
+    if (finishGridOrder(factory,earned,order)) {
+      gridMessage(order.title+' accepted. '+order.reward);
+      refresh();
+    }
+  }));
+  finish.setAttribute('aria-label','Deliver goods for '+order.title);
+  const tip=factoryElement('p',null,order.tip);
+  tip.hidden=!order.tip;
+  card.append(title,loads,requirement,readout,meter,costs,tip,factoryElement('p',null,order.reward),finish);
+  byId('grid-orders').append(card);
+  gridOrderCards.set(order.id,{card,readout,meter,costs,cells,finish});
+}
+function drawGridDiagram(flow) {
+  const canvas=byId('grid-diagram');
+  const width=canvas.clientWidth,height=canvas.clientHeight;
+  if (!width||!height) return;
+  const ratio=Math.min(devicePixelRatio||1,2);
+  const w=Math.round(width*ratio),h=Math.round(height*ratio);
+  if (canvas.width!==w||canvas.height!==h) {canvas.width=w; canvas.height=h;}
+  const ctx=canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.setTransform(ratio,0,0,ratio,0,0);
+  ctx.clearRect(0,0,width,height);
+  const points=Object.fromEntries(Object.entries(gridPositions).map(([id,[x,y]])=>[id,[x*width,y*height]]));
+  for (const edge of gridEdges) {
+    if (edge.station&&!earned.has(edge.station)) continue;
+    const active=flow.flows[edge.id];
+    ctx.strokeStyle=active?'#bbf6ce':edge.id in flow.flows?'#648b6d':'#42524a';
+    ctx.lineWidth=active?2+active*.5:1.5;
+    ctx.setLineDash(edge.id in flow.flows?[]:[4,5]);
+    ctx.beginPath();
+    ctx.moveTo(...points[edge.a]);ctx.lineTo(...points[edge.b]);ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  ctx.font='600 '+(width<380?10:12)+'px system-ui';ctx.textAlign='center';
+  for (const [node,[x,y]] of Object.entries(points)) {
+    const built=gridNodeBuilt(factory,node);
+    ctx.fillStyle=built?'#c6f8d2':'#66756b';
+    ctx.beginPath();ctx.arc(x,y,built?6:4,0,Math.PI*2);ctx.fill();
+    ctx.fillText(gridNodes[node].replace(' Generator','').replace('Steam Turbogenerator','Steam'),x,y+(node==='hydro'||node==='wire'?-13:20));
+  }
+}
+function setupGridUI() {
+  gridEdges.forEach(makeGridSwitch);
+  electricPlants.forEach(makeGridLoad);
+  gridOrders.forEach(makeGridOrder);
+  for (const good of ['gridCable','electricMotor','standardUnit','electricFan','coke']) {
+    const value=document.createElement('dd');
+    byId('grid-stock').append(factoryElement('dt',null,goods[good]),value);
+    gridStockLabels.set(good,value);
+  }
+  byId('grid-tab').onclick=showGrid;
+  byId('grid-link').onclick=showGrid;
+  byId('grid-to-production').onclick=()=>{
+    setFactoryView(true);
+    byId('grid-build-group').scrollIntoView({block:'start'});
+  };
+}
+function renderGrid() {
+  const canEnter=earned.has('dynamo');
+  byId('grid-content').hidden=!canEnter;
+  byId('grid-lock').hidden=canEnter;
+  if (!canEnter) return;
+  const flow=allocateGrid(factory,earned);
+  const total=flow.used.hydro+flow.used.turbine;
+  byId('grid-total').textContent=total+' / '+(flow.maximum.hydro+flow.maximum.turbine)+' electricity assigned';
+  byId('grid-generators').textContent='';
+  for (const source of ['hydro','turbine']) {
+    const noFuel=source==='turbine'&&own(factory,'turbine-generator')&&!flow.maximum.turbine;
+    byId('grid-generators').append(factoryElement('span',null,gridNodes[source]+' · '+(noFuel?'Waiting for Coke':flow.used[source]+' / '+flow.maximum[source]+' supply')));
+  }
+  for (const edge of gridEdges) {
+    const {row,toggle,load}=gridSwitches.get(edge.id);
+    const ready=edgeReady(factory,earned,edge);
+    toggle.checked=factory.grid.closed.includes(edge.id);
+    toggle.disabled=!ready;
+    row.classList.toggle('energized',Boolean(flow.flows[edge.id]));
+    load.textContent=ready?(flow.flows[edge.id]??0)+' / '+edge.capacity:edge.station&&!earned.has(edge.station)?'Grid Relay needed':'Build both ends';
+  }
+  const built=factory.grid.priority.filter(id=>own(factory,id));
+  for (const [position,id] of factory.grid.priority.entries()) {
+    const plant=plansById.get(id);
+    const {row,name,state,up,down,pause,toggle}=gridLoads.get(id);
+    const index=built.indexOf(id);
+    const panel=byId('grid-loads');
+    if (panel.children[position]!==row) panel.insertBefore(row,panel.children[position]??null);
+    name.textContent=(index<0?'':(index+1)+'. ')+plant.name;
+    const job=electricalJob(factory,jobByGood.get(plant.jobs[0].good));
+    const running=enabled(factory,job.good);
+    const short=quantities(job.inputs).filter(([good,n])=>stored(factory,good)<n).map(([good])=>goods[good]);
+    state.textContent=index<0?'Build in Production':
+      !running?'Paused':!flow.powered.includes(id)?'Waiting for '+plantDemand(factory,plant)+' power':
+      short.length?'Powered · needs '+short.join(' and '):'Powered · '+plantDemand(factory,plant)+' units';
+    pause.disabled=index<0;
+    pause.textContent=running?'Pause':'Resume';
+    pause.setAttribute('aria-label',(running?'Pause ':'Resume ')+plant.name);
+    up.disabled=index<=0;
+    down.disabled=index<0||index===built.length-1;
+    if (toggle) {toggle.checked=factory.grid.mass.includes(id);toggle.disabled=index<0;}
+  }
+  for (const order of gridOrders) {
+    const {card,readout,meter,costs,cells,finish}=gridOrderCards.get(order.id);
+    card.hidden=!earned.has(order.station);
+    const done=factory.grid.done.includes(order.id);
+    const progress=factory.grid.trials[order.id]??0;
+    const available=gridOrderAvailable(factory,earned,order);
+    card.classList.toggle('complete',done);
+    readout.textContent=done?'Commissioned':!available?'Build the listed machines.':
+      progress>=order.seconds?'Load test passed.':progress+' / '+order.seconds+' consecutive seconds under load';
+    meter.hidden=done||!available;
+    meter.value=progress;
+    costs.hidden=done;
+    finish.hidden=done;
+    finish.disabled=!available||progress<order.seconds||!covers(factory,order.cost);
+    for (const {good,amount,cell} of cells) {
+      cell.textContent=Math.min(stored(factory,good),amount)+' / '+amount+' '+goods[good];
+      cell.classList.toggle('cost-ready',stored(factory,good)>=amount);
+    }
+  }
+  for (const [good,cell] of gridStockLabels) cell.textContent=stored(factory,good);
+  drawGridDiagram(flow);
+}
+
 prepareGuide();
 setup();
 openChapter(chapter);
@@ -2813,6 +3620,9 @@ new ResizeObserver(()=>{
   if (railVisible) drawRailDiagram(performance.now());
 }).observe(byId('rail-diagram'));
 requestAnimationFrame(tickLogistics);
+new ResizeObserver(()=>{
+  if (gridVisible) drawGridDiagram(allocateGrid(factory,earned));
+}).observe(byId('grid-diagram'));
 </script>
 </body>
 </html>
