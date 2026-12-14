@@ -176,6 +176,43 @@
 .grid-order progress{height:7px;width:100%;display:block;accent-color:var(--mint);margin:5px 0}
 .mode-switch{width:auto;max-width:100%;flex-wrap:wrap;justify-self:start}
 
+.blueprint{padding:11px;border:1px solid #4f766f;border-radius:9px;background:#182d29}
+.blueprint-picker{font-size:12px;display:flex;align-items:center;gap:4px;margin-top:5px}.blueprint-picker select{min-width:0;width:100%;border:1px solid #54786d;border-radius:5px;background:#223b32;font:inherit;color:var(--ink);padding:3px}.blueprint h2{margin:0;color:#c8f9e2;font-size:14px}.blueprint p{margin:5px 0;font-size:12px;color:#b1cdbb}
+#blueprint-parts{padding:0;margin:8px 0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.blueprint-slot{min-height:57px;border:1px dashed #54786d;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;color:#a8bdad;font-size:11px;padding:4px;opacity:.6;transition:opacity .36s,background .36s}
+.blueprint-slot .icon{width:23px;height:22px;font-size:13px}
+.blueprint-slot.discovered{opacity:.86}.blueprint-slot.installed{opacity:1;border-style:solid;background:#325446;color:#e4ffed}.blueprint-machine{grid-column:1/-1;min-height:66px}
+.node{transition:opacity .5s,filter .5s}
+.node.archived{opacity:0;filter:blur(3px);pointer-events:none}
+.wire.archived{opacity:0;transition:opacity .45s}
+#blueprint-archive-wrap{max-height:100px;overflow:auto;font-size:12px}
+#blueprint-archive-wrap summary{cursor:pointer}
+#blueprint-archive{color:#bbcebf;font-size:11px;line-height:1.52;margin-top:4px}
+.board-head .small-button{padding:4px 7px;white-space:nowrap}
+#map-screen.wide-workspace{position:fixed;z-index:30;inset:0;padding:8px 14px;background:#151b18;display:flex;flex-direction:column;overflow:auto}
+.wide-workspace .intro{padding:5px 0}
+.wide-workspace h1{font-size:clamp(18px,4vw,28px)}
+.wide-workspace .layout{flex:1;min-height:320px;grid-template-columns:minmax(0,1fr) minmax(180px,250px)}
+.wide-workspace .board{min-height:0}
+.wide-workspace .viewport{height:auto;min-height:220px;flex:1}
+.wide-workspace .sidebar{overflow:auto;display:block;min-height:0}
+.wide-workspace .sidebar>*{margin-bottom:10px}
+.machine-refit{border-top:1px solid var(--line);margin-top:9px;padding-top:6px;font-size:13px}
+.machine-refit .small-button,#warehouse-upgrade,#send-coal{margin-top:6px}
+.works-panel{margin:9px 0;padding:9px;background:#1c2822;border:1px solid #465e51;border-radius:8px}
+.works-panel h3{margin:0 0 5px;font-size:14px}
+.works-panel p{margin:4px 0;color:var(--dim);font-size:13px}
+.works-panel label{display:block;font-size:13px;line-height:1.6}.works-panel input{accent-color:var(--mint)}
+#supply-routes{padding-left:0;list-style:none;font-size:13px}
+#supply-routes li{border-top:1px solid var(--line);padding:6px 0}
+#supply-routes small{display:block;color:var(--dim);margin:3px 0}
+@media(max-width:650px){
+  .wide-workspace .layout{display:flex;flex-direction:column;min-height:0}
+  .wide-workspace .board{min-height:65vh}
+  .wide-workspace .sidebar{overflow:visible}
+}
+@media(prefers-reduced-motion:reduce){.node,.wire,.blueprint-slot{transition:none}}
+
 </style>
 </head>
 <body>
@@ -186,7 +223,7 @@
 <nav class="chapter-controls" aria-label="Workshop navigation"><label>Workshop <select id="chapter"></select></label><span class="chapter-total" id="total"></span></nav>
 <div class="intro"><div><div class="eyebrow" id="level-number"></div><h1 id="level-title"></h1></div><p id="level-caption"></p></div>
 <div class="layout">
-<section class="board" aria-label="Merge game"><header class="board-head"><strong>Discovery map</strong><div class="counts" id="counts"></div></header>
+<section class="board" aria-label="Merge game"><header class="board-head"><strong>Discovery map</strong><div class="counts" id="counts"></div><button class="small-button" id="wide-map" aria-pressed="false">Full-size map</button></header>
 <div class="viewport" id="viewport" aria-label="Pannable discovery map">
 <div class="grid" id="grid"></div>
 <div class="plane" id="plane"><svg class="wires" id="wires" width="1" height="1" aria-hidden="true"></svg></div>
@@ -195,12 +232,13 @@
 <footer class="board-foot"><p class="status" id="status" role="status">Overlap two pieces or select them one at a time.</p><button class="small-button" id="hint">Get a hint</button></footer>
 </section>
 <aside class="sidebar" aria-label="Level progress">
-<div class="goal" id="goal"><div class="eyebrow" id="goal-label">Level goal</div><div class="goal-row" id="goal-row"></div><p id="goal-text"></p><button class="small-button" id="next" hidden>Next workshop</button><button class="small-button" id="commission-link" hidden>Go to commissioning</button><button class="small-button" id="rail-link" hidden>Go to Rail freight</button><button class="small-button" id="grid-link" hidden>Go to Power grid</button></div>
+<div class="goal" id="goal"><div class="eyebrow" id="goal-label">Level goal</div><div class="goal-row" id="goal-row"></div><p id="goal-text"></p><button class="small-button" id="next" hidden>Next workshop</button><button class="small-button" id="commission-link" hidden>Go to commissioning</button><button class="small-button" id="rail-link" hidden>Go to Rail freight</button><button class="small-button" id="grid-link" hidden>Go to Power grid</button><button class="small-button" id="refit-link" hidden>Open machine upgrade</button></div>
+<section class="blueprint" aria-labelledby="blueprint-title"><h2 id="blueprint-title"></h2><label class="blueprint-picker">Tool <select id="blueprint-tool"></select></label><p id="blueprint-status"></p><ol id="blueprint-parts"></ol><details id="blueprint-archive-wrap" hidden><summary>Filed discoveries</summary><div id="blueprint-archive"></div></details></section>
 <section class="section"><h2>Tools</h2><ol id="tools"></ol><p class="tool-note">Unlocked tools carry forward.</p></section>
 <section class="section"><h2>Unlocked ingredients</h2><ol id="ingredients"></ol><p class="empty" id="ingredients-empty">Find ingredients to use in later workshops.</p></section>
 <section class="section section-needed" id="needed" hidden><h2>Undiscovered supplies</h2><div class="missing-list" id="missing"></div></section>
 <section class="section"><h2>Discovered recipes</h2><ol id="recipes"></ol><p class="empty" id="empty">Your matches will appear here.</p></section>
-<div class="legend" aria-label="Connection legend"><span><i></i> Open connections</span><span><i></i> Locked connections</span></div>
+<div class="legend" aria-label="Connection legend"><span><i></i> Open connections</span><span><i></i> Blueprint parts</span></div>
 </aside>
 </div>
 </div>
@@ -220,6 +258,7 @@
       <header><h2>Dispatch Controller</h2><label><input id="dispatch-toggle" type="checkbox"> Automation on</label></header>
       <p id="dispatch-readout"></p><p id="factory-queue"></p><p id="queue-reserve"></p>
     </section>
+    <section class="works-panel" id="union-production" hidden><h3>Trade union crews</h3><label><input type="checkbox" id="union-coal"> Coal delivery crew · 3 credits per cart</label><label><input type="checkbox" id="union-construction"> Construction crew · 5 credits and 2 Masonry Kits per build</label></section>
     <section class="movement-panel" id="movement-panel" hidden aria-label="Goods in motion"><h2>Goods in motion</h2><div class="movement-row" id="movement-outbound"><span class="movement-end movement-from">Production</span><div class="movement-path"><span class="movement-good">Waiting for goods</span><span class="carrier" hidden aria-hidden="true"><i></i></span></div><span class="movement-end movement-to">Stockpile</span></div><div class="movement-row" id="movement-inbound"><span class="movement-end movement-from">Stockpile</span><div class="movement-path"><span class="movement-good">Waiting for goods</span><span class="carrier" hidden aria-hidden="true"><i></i></span></div><span class="movement-end movement-to">Workshops</span></div></section>
     <div class="factory-layout">
       <div>
@@ -238,17 +277,19 @@
               <div id="steam-trials" class="steam-trials"></div>
             </section>
           </div>
+          <section class="works-panel" id="coal-supply" hidden><h3>Furnace bunker</h3><p id="coal-status"></p><p>Coke Ovens use delivered Coal. Dispatch a 15-second cart or arrange rail resupply.</p><button class="small-button" id="send-coal">Send coal cart</button></section>
           <h3 class="iron-build-label">Ironworks buildings</h3>
           <div id="iron-buildings" class="factory-grid"></div>
         </section>
 
+        <section class="factory-group" id="modern-build-group" hidden><h2>Modern works</h2><div id="modern-buildings" class="factory-grid"></div></section>
         <section class="factory-group" id="grid-build-group" hidden><h2>Electrical works</h2><div id="grid-buildings" class="factory-grid"></div></section>
         <section class="factory-group" id="rail-build-group" hidden><h2>Steel and rail buildings</h2><div class="factory-grid" id="rail-buildings"></div></section>
         <section class="factory-group"><h2>Workshops</h2><div class="factory-grid" id="factory-workshops"></div></section>
         <section class="factory-group"><h2>Machine upgrades</h2><div class="factory-grid" id="factory-upgrades"></div></section>
       </div>
       <section class="factory-stockbox" aria-label="Stored goods">
-        <h2>Stockpile</h2><p id="stock-empty">Build the Kiln Yard to start making goods.</p><dl id="factory-stock"></dl>
+        <h2>Stockpile</h2><p id="stock-empty">Build the Kiln Yard to start making goods.</p><section class="works-panel"><h3 id="warehouse-status"></h3><p id="warehouse-cost"></p><button id="warehouse-upgrade" class="small-button">Upgrade storage</button></section><dl id="factory-stock"></dl>
         <p>Goods keep accumulating for up to one hour while you’re away.</p>
       </section>
     </div>
@@ -275,6 +316,7 @@
           </form>
         </section>
         <section class="rail-panel" aria-labelledby="rail-transit-title"><h2 id="rail-transit-title">Trains in transit</h2><ul id="rail-transit" class="rail-transit"></ul><p id="rail-idle" class="machine-effect">No trains in transit.</p></section>
+        <section class="rail-panel" aria-labelledby="route-title"><h2 id="route-title">Scheduled supply routes</h2><p class="machine-effect">Assign the dispatch form to a union crew. The crew checks the receiving warehouse and waits at least 45 seconds between departures. Wages, packing and fuel are charged at departure.</p><button class="small-button" id="route-save">Assign current route</button><ul id="supply-routes"></ul></section>
         <section class="rail-panel" aria-labelledby="rail-orders-title"><h2 id="rail-orders-title">Freight contracts</h2><div id="rail-orders" class="rail-orders"></div></section>
       </div>
       <aside class="rail-panel rail-commerce" aria-labelledby="rail-commerce-title">
@@ -862,6 +904,94 @@ const levels = [
     {"inputs": ["inspection-port", "chalk"], "result": "inspection-mark"},
     {"inputs": ["switching-schedule", "assembly-line"], "result": "staggered-shift"},
     {"inputs": ["staggered-shift", "tested-fan"], "result": "certified-appliance-lot"}
+  ]},
+  {title: "The Engine Works", goal: "engine-test-bench", starters: ["crude-oil", "nickel-ore", "filter-cloth", "spring-wire", "fuel-can"], imports: ["kiln", "iron-smelter", "steel-plate", "powered-lathe", "steel-shaft", "steam-press", "standard-housing", "power-meter", "steam-boiler", "steam-manifold"], requiresGrid: "city-grid", recipes: [
+    {"inputs": ["crude-oil", "filter-cloth"], "result": "filtered-crude"},
+    {"inputs": ["filtered-crude", "kiln"], "result": "heating-oil"},
+    {"inputs": ["heating-oil", "fuel-can"], "result": "fuel-reservoir"},
+    {"inputs": ["nickel-ore", "iron-smelter"], "result": "nickel-ingot"},
+    {"inputs": ["nickel-ingot", "steel-plate"], "result": "alloy-plate"},
+    {"inputs": ["alloy-plate", "powered-lathe"], "result": "engine-cylinder"},
+    {"inputs": ["steel-shaft", "spring-wire"], "result": "spring-clutch"},
+    {"inputs": ["spring-wire", "steam-press"], "result": "valve-spring"},
+    {"inputs": ["valve-spring", "engine-cylinder"], "result": "cylinder-head"},
+    {"inputs": ["powered-lathe", "standard-housing"], "result": "engine-block"},
+    {"inputs": ["engine-block", "cylinder-head"], "result": "engine-long-block"},
+    {"inputs": ["engine-long-block", "fuel-reservoir"], "result": "diesel-engine"},
+    {"inputs": ["diesel-engine", "power-meter"], "result": "metered-engine"},
+    {"inputs": ["metered-engine", "steel-plate"], "result": "engine-test-bench"},
+    {"inputs": ["heating-oil", "spring-clutch"], "result": "oiled-clutch"},
+    {"inputs": ["oiled-clutch", "steel-shaft"], "result": "reduction-gear"},
+    {"inputs": ["reduction-gear", "diesel-engine"], "result": "geared-engine"},
+    {"inputs": ["diesel-engine", "steam-boiler"], "result": "feedwater-pump"},
+    {"inputs": ["feedwater-pump", "steam-manifold"], "result": "boiler-bank"},
+    {"inputs": ["boiler-bank", "fuel-reservoir"], "result": "boiler-service-tank"}
+  ]},
+  {title: "The Polymer Works", goal: "extrusion-press", starters: ["natural-latex", "cotton-pulp", "glass-powder", "resin-pellet", "color-batch"], imports: ["heating-oil", "steam-press", "rubber-cable", "engine-test-bench", "alloy-plate", "motorized-press", "reduction-gear", "induction-motor"], refit: ["electric-assembly", 2], recipes: [
+    {"inputs": ["natural-latex", "heating-oil"], "result": "latex-compound"},
+    {"inputs": ["latex-compound", "steam-press"], "result": "flexible-gasket"},
+    {"inputs": ["cotton-pulp", "rubber-cable"], "result": "cable-braid"},
+    {"inputs": ["cable-braid", "flexible-gasket"], "result": "sealed-lead"},
+    {"inputs": ["cotton-pulp", "resin-pellet"], "result": "fiber-resin"},
+    {"inputs": ["fiber-resin", "steam-press"], "result": "composite-sheet"},
+    {"inputs": ["glass-powder", "resin-pellet"], "result": "filled-resin"},
+    {"inputs": ["filled-resin", "color-batch"], "result": "colored-feedstock"},
+    {"inputs": ["colored-feedstock", "engine-test-bench"], "result": "heated-feedstock"},
+    {"inputs": ["alloy-plate", "motorized-press"], "result": "extrusion-die-plate"},
+    {"inputs": ["extrusion-die-plate", "reduction-gear"], "result": "feed-screw"},
+    {"inputs": ["feed-screw", "heated-feedstock"], "result": "prepared-extruder"},
+    {"inputs": ["prepared-extruder", "induction-motor"], "result": "extrusion-press"},
+    {"inputs": ["extrusion-press", "filled-resin"], "result": "insulating-profile"},
+    {"inputs": ["insulating-profile", "rubber-cable"], "result": "ducted-cable"},
+    {"inputs": ["extrusion-press", "latex-compound"], "result": "rubber-tubing"},
+    {"inputs": ["rubber-tubing", "flexible-gasket"], "result": "oil-hose"},
+    {"inputs": ["glass-powder", "composite-sheet"], "result": "reinforced-panel"},
+    {"inputs": ["color-batch", "composite-sheet"], "result": "finished-panel"},
+    {"inputs": ["finished-panel", "insulating-profile"], "result": "cable-raceway"}
+  ]},
+  {title: "The Precision Shop", goal: "precision-lathe", starters: ["gauge-block", "carbide-blank", "cutting-oil", "optical-glass", "granite-slab"], imports: ["lens-grinder", "alloy-plate", "reduction-gear", "steel-shaft", "nickel-ingot", "insulating-profile", "composite-sheet", "assembly-line", "flexible-gasket", "power-meter"], commission: "boiler-endurance", recipes: [
+    {"inputs": ["granite-slab", "gauge-block"], "result": "reference-table"},
+    {"inputs": ["carbide-blank", "lens-grinder"], "result": "carbide-insert"},
+    {"inputs": ["carbide-insert", "alloy-plate"], "result": "cutting-tool"},
+    {"inputs": ["cutting-tool", "cutting-oil"], "result": "lubricated-tool"},
+    {"inputs": ["optical-glass", "lens-grinder"], "result": "inspection-lens"},
+    {"inputs": ["inspection-lens", "reference-table"], "result": "inspection-station"},
+    {"inputs": ["reduction-gear", "alloy-plate"], "result": "precision-headstock"},
+    {"inputs": ["precision-headstock", "lubricated-tool"], "result": "rough-toolroom-lathe"},
+    {"inputs": ["rough-toolroom-lathe", "inspection-station"], "result": "precision-lathe"},
+    {"inputs": ["precision-lathe", "steel-shaft"], "result": "ground-spindle"},
+    {"inputs": ["precision-lathe", "nickel-ingot"], "result": "nickel-bush"},
+    {"inputs": ["nickel-bush", "ground-spindle"], "result": "precision-bearing"},
+    {"inputs": ["ground-spindle", "insulating-profile"], "result": "insulated-spindle"},
+    {"inputs": ["precision-lathe", "composite-sheet"], "result": "fixture-plate"},
+    {"inputs": ["fixture-plate", "gauge-block"], "result": "standard-fixture"},
+    {"inputs": ["standard-fixture", "assembly-line"], "result": "repeatable-feed"},
+    {"inputs": ["cutting-oil", "precision-bearing"], "result": "sealed-bearing"},
+    {"inputs": ["flexible-gasket", "precision-bearing"], "result": "bearing-cartridge"},
+    {"inputs": ["inspection-station", "power-meter"], "result": "calibration-record"},
+    {"inputs": ["calibration-record", "repeatable-feed"], "result": "certified-fixtures"}
+  ]},
+  {title: "The Container Port", order: "coastal-service", goal: "cargo-vessel", starters: ["dock-timber", "corner-casting", "woven-strap", "marine-paint", "chart-paper"], imports: ["steel-plate", "composite-sheet", "steel-rail", "induction-motor", "flexible-gasket", "precision-bearing", "reduction-gear", "diesel-engine", "power-meter"], refit: ["toolroom", 1], recipes: [
+    {"inputs": ["steel-plate", "corner-casting"], "result": "container-frame"},
+    {"inputs": ["container-frame", "woven-strap"], "result": "secured-container"},
+    {"inputs": ["container-frame", "composite-sheet"], "result": "cargo-container"},
+    {"inputs": ["cargo-container", "marine-paint"], "result": "weatherproof-container"},
+    {"inputs": ["dock-timber", "steel-rail"], "result": "dock-track"},
+    {"inputs": ["dock-track", "induction-motor"], "result": "container-crane"},
+    {"inputs": ["container-crane", "cargo-container"], "result": "loaded-container"},
+    {"inputs": ["steel-plate", "marine-paint"], "result": "marine-plate"},
+    {"inputs": ["marine-plate", "dock-timber"], "result": "hull-frame"},
+    {"inputs": ["hull-frame", "flexible-gasket"], "result": "sealed-hull"},
+    {"inputs": ["precision-bearing", "reduction-gear"], "result": "marine-drive"},
+    {"inputs": ["marine-drive", "diesel-engine"], "result": "marine-engine"},
+    {"inputs": ["marine-engine", "sealed-hull"], "result": "cargo-vessel"},
+    {"inputs": ["cargo-vessel", "chart-paper"], "result": "coastal-route"},
+    {"inputs": ["chart-paper", "power-meter"], "result": "harbor-chart"},
+    {"inputs": ["harbor-chart", "container-crane"], "result": "dock-schedule"},
+    {"inputs": ["loaded-container", "cargo-vessel"], "result": "coastal-freight"},
+    {"inputs": ["woven-strap", "dock-timber"], "result": "cargo-sling"},
+    {"inputs": ["cargo-sling", "weatherproof-container"], "result": "sling-load"},
+    {"inputs": ["coastal-route", "dock-schedule"], "result": "scheduled-shipping"}
   ]}
 ];
 const definitions = {
@@ -1437,7 +1567,107 @@ const definitions = {
   "inspection-port": ["Inspection Port", "project"],
   "inspection-mark": ["Inspection Mark", "project"],
   "staggered-shift": ["Staggered Shift", "project"],
-  "certified-appliance-lot": ["Certified Appliance Lot", "project"]
+  "certified-appliance-lot": ["Certified Appliance Lot", "project"],
+  "crude-oil": ["Crude Oil", "ingredient"],
+  "nickel-ore": ["Nickel Ore", "ingredient"],
+  "filter-cloth": ["Filter Cloth", "ingredient"],
+  "spring-wire": ["Spring Wire", "ingredient"],
+  "fuel-can": ["Fuel Can", "ingredient"],
+  "filtered-crude": ["Filtered Crude", "project"],
+  "heating-oil": ["Heating Oil", "ingredient"],
+  "fuel-reservoir": ["Fuel Reservoir", "project"],
+  "nickel-ingot": ["Nickel Ingot", "ingredient"],
+  "alloy-plate": ["Alloy Plate", "ingredient"],
+  "engine-cylinder": ["Engine Cylinder", "project"],
+  "spring-clutch": ["Spring Clutch", "project"],
+  "valve-spring": ["Valve Spring", "project"],
+  "cylinder-head": ["Cylinder Head", "project"],
+  "engine-block": ["Engine Block", "project"],
+  "engine-long-block": ["Engine Long Block", "project"],
+  "diesel-engine": ["Diesel Engine", "ingredient"],
+  "metered-engine": ["Metered Engine", "project"],
+  "engine-test-bench": ["Engine Test Bench", "tool"],
+  "oiled-clutch": ["Oiled Clutch", "project"],
+  "reduction-gear": ["Reduction Gear", "ingredient"],
+  "geared-engine": ["Geared Engine", "project"],
+  "feedwater-pump": ["Feedwater Pump", "tool"],
+  "boiler-bank": ["Boiler Bank", "tool"],
+  "boiler-service-tank": ["Boiler Service Tank", "project"],
+  "natural-latex": ["Natural Latex", "ingredient"],
+  "cotton-pulp": ["Cotton Pulp", "ingredient"],
+  "glass-powder": ["Glass Powder", "ingredient"],
+  "resin-pellet": ["Resin Pellet", "ingredient"],
+  "color-batch": ["Color Batch", "ingredient"],
+  "latex-compound": ["Latex Compound", "project"],
+  "flexible-gasket": ["Flexible Gasket", "ingredient"],
+  "cable-braid": ["Cable Braid", "project"],
+  "sealed-lead": ["Sealed Lead", "project"],
+  "fiber-resin": ["Fiber Resin", "project"],
+  "composite-sheet": ["Composite Sheet", "ingredient"],
+  "filled-resin": ["Filled Resin", "project"],
+  "colored-feedstock": ["Colored Feedstock", "project"],
+  "heated-feedstock": ["Heated Feedstock", "project"],
+  "extrusion-die-plate": ["Extrusion Die Plate", "project"],
+  "feed-screw": ["Feed Screw", "project"],
+  "prepared-extruder": ["Prepared Extruder", "project"],
+  "extrusion-press": ["Extrusion Press", "tool"],
+  "insulating-profile": ["Insulating Profile", "ingredient"],
+  "ducted-cable": ["Ducted Cable", "project"],
+  "rubber-tubing": ["Rubber Tubing", "project"],
+  "oil-hose": ["Oil Hose", "project"],
+  "reinforced-panel": ["Reinforced Panel", "project"],
+  "finished-panel": ["Finished Panel", "project"],
+  "cable-raceway": ["Cable Raceway", "project"],
+  "gauge-block": ["Gauge Block", "ingredient"],
+  "carbide-blank": ["Carbide Blank", "ingredient"],
+  "cutting-oil": ["Cutting Oil", "ingredient"],
+  "optical-glass": ["Optical Glass", "ingredient"],
+  "granite-slab": ["Granite Slab", "ingredient"],
+  "reference-table": ["Reference Table", "project"],
+  "carbide-insert": ["Carbide Insert", "ingredient"],
+  "cutting-tool": ["Cutting Tool", "project"],
+  "lubricated-tool": ["Lubricated Tool", "project"],
+  "inspection-lens": ["Inspection Lens", "project"],
+  "inspection-station": ["Inspection Station", "ingredient"],
+  "precision-headstock": ["Precision Headstock", "project"],
+  "rough-toolroom-lathe": ["Rough Toolroom Lathe", "project"],
+  "precision-lathe": ["Precision Lathe", "tool"],
+  "ground-spindle": ["Ground Spindle", "ingredient"],
+  "nickel-bush": ["Nickel Bush", "project"],
+  "precision-bearing": ["Precision Bearing", "ingredient"],
+  "insulated-spindle": ["Insulated Spindle", "project"],
+  "fixture-plate": ["Fixture Plate", "project"],
+  "standard-fixture": ["Standard Fixture", "project"],
+  "repeatable-feed": ["Repeatable Feed", "project"],
+  "sealed-bearing": ["Sealed Bearing", "project"],
+  "bearing-cartridge": ["Bearing Cartridge", "project"],
+  "calibration-record": ["Calibration Record", "project"],
+  "certified-fixtures": ["Certified Fixtures", "project"],
+  "dock-timber": ["Dock Timber", "ingredient"],
+  "corner-casting": ["Corner Casting", "ingredient"],
+  "woven-strap": ["Woven Strap", "ingredient"],
+  "marine-paint": ["Marine Paint", "ingredient"],
+  "chart-paper": ["Chart Paper", "ingredient"],
+  "container-frame": ["Container Frame", "ingredient"],
+  "secured-container": ["Secured Container", "project"],
+  "cargo-container": ["Cargo Container", "ingredient"],
+  "weatherproof-container": ["Weatherproof Container", "project"],
+  "dock-track": ["Dock Track", "project"],
+  "container-crane": ["Container Crane", "tool"],
+  "loaded-container": ["Loaded Container", "project"],
+  "marine-plate": ["Marine Plate", "project"],
+  "hull-frame": ["Hull Frame", "project"],
+  "sealed-hull": ["Sealed Hull", "project"],
+  "marine-drive": ["Marine Drive", "ingredient"],
+  "marine-engine": ["Marine Engine", "project"],
+  "cargo-vessel": ["Cargo Vessel", "tool"],
+  "coastal-route": ["Coastal Route", "project"],
+  "harbor-chart": ["Harbor Chart", "project"],
+  "dock-schedule": ["Dock Schedule", "project"],
+  "coastal-freight": ["Coastal Freight", "project"],
+  "cargo-sling": ["Cargo Sling", "project"],
+  "sling-load": ["Sling Load", "project"],
+  "scheduled-shipping": ["Scheduled Shipping", "project"]
 };
 const unlockSources = {
   "mortar": 0,
@@ -1530,7 +1760,29 @@ const unlockSources = {
   "grid-relay": 21,
   "power-meter": 21,
   "grid-control-room": 21,
-  "electric-fan": 21
+  "electric-fan": 21,
+  "heating-oil": 22,
+  "nickel-ingot": 22,
+  "alloy-plate": 22,
+  "diesel-engine": 22,
+  "engine-test-bench": 22,
+  "reduction-gear": 22,
+  "feedwater-pump": 22,
+  "boiler-bank": 22,
+  "flexible-gasket": 23,
+  "composite-sheet": 23,
+  "extrusion-press": 23,
+  "insulating-profile": 23,
+  "carbide-insert": 24,
+  "inspection-station": 24,
+  "precision-lathe": 24,
+  "ground-spindle": 24,
+  "precision-bearing": 24,
+  "container-frame": 25,
+  "cargo-container": 25,
+  "container-crane": 25,
+  "marine-drive": 25,
+  "cargo-vessel": 25
 };
 const appearances = {
   tool: ['⚒','#654732','#ffc58c'],
@@ -1609,6 +1861,7 @@ function refreshFurthest() {
     if (next.commission && !factory.steam.commissions.includes(next.commission)) break;
     if (next.requiresOrder && !factory.rail.done.includes(next.requiresOrder)) break;
     if (next.requiresGrid && !factory.grid.done.includes(next.requiresGrid)) break;
+    if (next.refit && machineTier(factory,next.refit[0])<next.refit[1]) break;
     furthest++;
   }
 }
@@ -1706,7 +1959,7 @@ function drawLines(time = 0) {
     const swing = motion.matches ? 0 : Math.sin(time/540+index)*7;
     const bowA = ra ? Math.min(42,ra*16)+swing : 0;
     const bowB = rb ? Math.min(42,rb*16)+swing : 0;
-    path.setAttribute('class','wire ' + (ra || rb ? 'active' : 'rigid'));
+    path.setAttribute('class','wire '+(ra&&rb?'active':'archived'));
     path.setAttribute('d', ra || rb
       ? 'M ' + a.x + ' ' + a.y + ' C ' + (a.x+dx/3+nx*bowA) + ' ' + (a.y+dy/3+ny*bowA) + ', ' + (b.x-dx/3+nx*bowB) + ' ' + (b.y-dy/3+ny*bowB) + ', ' + b.x + ' ' + b.y
       : 'M ' + a.x + ' ' + a.y + ' L ' + b.x + ' ' + b.y);
@@ -1734,10 +1987,12 @@ function refresh() {
   for (const [id,node] of nodes) {
     const count = remaining(id);
     node.classList.toggle('locked',count===0);
+    node.classList.toggle('archived',count===0);
+    node.inert=count===0;
     node.querySelector('.remaining').textContent = count;
     node.setAttribute('aria-label',items[id][0] + ', ' + count + ' open connections');
     node.setAttribute('aria-pressed',String(selected===id));
-    node.title = count ? count + ' undiscovered recipes use this piece' : 'All connections discovered. Position locked.';
+    node.title = count ? count + ' undiscovered recipes use this piece' : 'Filed in the blueprint.';
   }
   refreshFurthest();
   const won = earned.has(level.goal);
@@ -1776,7 +2031,7 @@ function refresh() {
   byId('goal').classList.toggle('completed',won);
   byId('goal-label').textContent = finished ? 'Map complete' : won ? 'Level complete' : 'Level goal';
   byId('goal-row').querySelector('strong').textContent = won ? items[level.goal][0] + ' unlocked' : 'Unlock the ' + items[level.goal][0];
-  byId('goal-text').textContent = finished ? 'Every recipe is discovered. The map is locked in place.' :
+  byId('goal-text').textContent = finished ? 'Every recipe is discovered and filed in the blueprint.' :
     won ? 'Keep exploring or move to the next workshop.' :
     'Discover the pieces you need to build the station.';
   const trial = chapter === 10 ? steamTrials[0] : chapter === 11 ? steamTrials[1] : null;
@@ -1796,6 +2051,7 @@ function refresh() {
     byId('goal-label').textContent = 'Industrial Revolution complete';
     byId('goal-text').textContent = 'The Dynamo is now available.';
   }
+  if(won&&level.order==='coastal-service'&&!needsFreight){byId('goal-label').textContent='Coastal service commissioned';byId('goal-text').textContent='The Container Port is ready for ongoing freight.';}
   byId('commission-link').hidden = !needsCommission;
   byId('rail-link').hidden = !needsFreight;
   const electrical = gridOrders.find(order=>order.id===level.gridOrder);
@@ -1808,6 +2064,19 @@ function refresh() {
     byId('goal-label').textContent = 'Electrification complete';
     byId('goal-text').textContent = 'The city grid has passed its acceptance test.';
   }
+  const upcoming=levels[chapter+1];
+  const needsRefit=won&&upcoming?.refit&&machineTier(factory,upcoming.refit[0])<upcoming.refit[1];
+  byId('refit-link').hidden=!needsRefit;
+  if(needsRefit){
+    byId('goal-label').textContent='Machine upgrade required';
+    byId('goal-text').textContent='Install tier '+upcoming.refit[1]+' on '+plansById.get(upcoming.refit[0]).name+' in Production.';
+  }
+  if(won&&upcoming?.commission==='boiler-endurance'&&!factory.steam.commissions.includes('boiler-endurance')){
+    byId('goal-label').textContent='Boiler trial required';
+    byId('goal-text').textContent='Complete Boiler Endurance in Production.';
+    byId('commission-link').hidden=false;
+  }
+  updateBlueprint();
   byId('next').hidden = !won || chapter >= furthest;
   byId('hint').disabled = finished;
   drawLines();
@@ -1833,10 +2102,10 @@ function merge(first, second) {
   addNode(recipe.result,true);
   addLines(recipe);
   refresh();
-  reveal(recipe.result);
+  if(remaining(recipe.result)) reveal(recipe.result);
   save();
   const label = items[recipe.result][0];
-  message(unlocked.length === recipes.length ? 'Map complete. Every connection is locked.' :
+  message(unlocked.length === recipes.length ? 'Map complete. All discoveries are filed in the blueprint.' :
     recipe.result === 'kiln' ? 'Level complete. Production is open.' :
     recipe.result === level.goal && (chapter===10 || chapter===11) ? label + ' unlocked. Commission your steam works in Production.' :
     recipe.result === level.goal ? 'Level complete. ' + label + ' was added to your tools.' :
@@ -1846,7 +2115,7 @@ function merge(first, second) {
 }
 function freePosition(point,id) {
   const available = (x,y) => !Object.entries(positions).some(([other,p])=>other !== id &&
-    Math.abs(p.x-x)<151 && Math.abs(p.y-y)<127);
+    nodes.has(other) && !nodes.get(other).inert && Math.abs(p.x-x)<151 && Math.abs(p.y-y)<127);
   for (let radius=0; ; radius++) {
     for (let row=-radius;row<=radius;row++) {
       for (let col=-radius;col<=radius;col++) {
@@ -1867,7 +2136,8 @@ function renderView() {
 }
 function fit() {
   if (!nodes.size || !viewport.clientWidth || !viewport.clientHeight) return;
-  const points = [...nodes.keys()].map(id=>positions[id]);
+  const points = [...nodes.keys()].filter(id=>remaining(id)>0).map(id=>positions[id]);
+  if(!points.length) return;
   const minX = Math.min(...points.map(p=>p.x))-68, maxX = Math.max(...points.map(p=>p.x))+68;
   const minY = Math.min(...points.map(p=>p.y))-56, maxY = Math.max(...points.map(p=>p.y))+56;
   view.scale = Math.min(1.15,(viewport.clientWidth-36)/(maxX-minX),(viewport.clientHeight-76)/(maxY-minY));
@@ -1909,7 +2179,7 @@ function overlap(id) {
   const a = positions[id];
   let closest = null, distance = Infinity;
   for (const [other,b] of Object.entries(positions)) {
-    if (id === other || Math.abs(a.x-b.x)>85 || Math.abs(a.y-b.y)>76) continue;
+    if (id === other || !remaining(other) || Math.abs(a.x-b.x)>85 || Math.abs(a.y-b.y)>76) continue;
     const length = Math.hypot(a.x-b.x,a.y-b.y);
     if (length < distance) { closest = other; distance = length; }
   }
@@ -2074,7 +2344,8 @@ const goods = {
   coke:'Coke', ironBar:'Wrought Iron Bar', hammeredPlate:'Hammered Iron Plate', roughFitting:'Rough Fitting',
   rolledPlate:'Rolled Iron Plate', precisionFitting:'Precision Fitting', pressedPanel:'Pressed Panel', forgedCoupling:'Forged Coupling',
   industrialSteel:'Steel Plate', steelRail:'Steel Rail', trainWheelset:'Wheelset', machineHousing:'Machine Housing',
-  gridCable:'Copper Cable', electricMotor:'Electric Motor', standardUnit:'Standard Assembly', electricFan:'Electric Fan'
+  gridCable:'Copper Cable', electricMotor:'Electric Motor', standardUnit:'Standard Assembly', electricFan:'Electric Fan',
+  coal:'Coal', dieselUnit:'Diesel Engine', polymer:'Polymer Profile', precisionKit:'Precision Kit', cargoBox:'Cargo Container'
 };
 const factoryPlans = [
   {id:'yard',name:'Kiln Yard',mark:'♨',station:'kiln',cost:{},jobs:[
@@ -2111,20 +2382,20 @@ const factoryPlans = [
     {good:'print',seconds:7,inputs:{paper:1,dye:1}}
   ]},
   {id:'waterworks',name:'Waterworks Drive',mark:'≈',station:'waterwheel',requires:'shaft',cost:{frame:5,belt:5,masonry:6},
-    effect:'Water power makes every production cycle 20% shorter.'},
+    effect:'Powers the waterworks and meets the Hydro Generator prerequisite.'},
   {id:'loader',name:'Gravity Hopper',mark:'▾',requires:'yard',cost:{brick:6,mortar:3},
-    effect:'Loads two units per cycle when there’s room and enough input.'},
+    effect:'Makes individually fitted machines available once their blueprints are complete.'},
   {id:'shaft',name:'Line Shaft',mark:'━',requires:'loader',cost:{tile:6,masonry:4},
-    effect:'Drives every machine, cutting each cycle by 25%.'},
+    effect:'Connects the waterworks to the drive train.'},
   {id:'governor',name:'Mechanical Governor',mark:'◎',requires:'shaft',cost:{glass:5,tile:4,masonry:4},
-    effect:'Keeps the drive speed steady, cutting every cycle by another 25%.'},
+    effect:'Unlocks the Dispatch Controller.'},
   {id:'dispatcher',name:'Dispatch Controller',mark:'✣',requires:'governor',cost:{copper:6,glass:4,masonry:4},
-    effect:'Boosts a supply line feeding a shortage and builds queued projects when stock arrives.'},
+    effect:'Queues construction and can boost a shortage line fitted with a machine upgrade.'},
   {id:'assembly',name:'Assembly Cell',mark:'⊞',requires:'dispatcher',station:'waterwheel',cost:{lens:5,print:8,frame:6,belt:6},jobs:[
     {good:'part',seconds:9,inputs:{frame:2,belt:1,lens:1,print:1}}
   ]},
   {id:'coke-ovens',name:'Coke Ovens',mark:'▧',station:'coke',cost:{brick:8,mortar:4},jobs:[
-    {good:'coke',seconds:3,yield:2}
+    {good:'coke',seconds:4,yield:4,freight:['steel','coal',1]}
   ]},
   {id:'blast-furnace',name:'Iron Furnace',mark:'♨',station:'iron-smelter',requires:'coke-ovens',cost:{tile:6,masonry:5},jobs:[
     {good:'ironBar',seconds:4,yield:3,inputs:{coke:1}}
@@ -2149,7 +2420,7 @@ const factoryPlans = [
     {good:'pressedPanel',seconds:8,inputs:{rolledPlate:1}}
   ]},
   {id:'steel-plant',name:'Steelworks',mark:'▰',station:'steel-converter',requires:'steam-header',cost:{ironBar:12,pressedPanel:6,part:2},jobs:[
-    {good:'industrialSteel',seconds:5,yield:2,inputs:{ironBar:1,coke:1}}
+    {good:'industrialSteel',seconds:5,yield:3,inputs:{ironBar:1,coke:1}}
   ]},
   {id:'rail-plant',name:'Rail Mill',mark:'═',station:'rail-mill',requires:'steel-plant',cost:{industrialSteel:8,precisionFitting:6,part:1},jobs:[
     {good:'steelRail',seconds:7,inputs:{industrialSteel:1}}
@@ -2179,7 +2450,28 @@ const factoryPlans = [
   ]},
   {id:'applianceworks',name:'Appliance Works',mark:'✳',station:'electric-fan',requires:'electric-assembly',cost:{standardUnit:12,electricMotor:4,part:3},electric:2,node:'wire',jobs:[
     {good:'electricFan',seconds:7,yield:3,inputs:{standardUnit:1,gridCable:1},mass:{draw:3,yield:6,inputs:{standardUnit:2,gridCable:2}}}
-  ]}
+  ]},
+  {id:'coal-yard',name:'Colliery',mark:'◆',station:'coke',cost:{brick:8,mortar:6},jobs:[
+    {good:'coal',seconds:4,yield:3}
+  ]},
+  {id:'feedwater-works',name:'Feedwater Recovery',mark:'≋',station:'feedwater-pump',requires:'steam-house',cost:{copper:15,rolledPlate:20,precisionFitting:14},
+    effect:'Recirculates feedwater. Each Coke charge serves the steam boiler for six seconds.'},
+  {id:'boiler-expansion',name:'Auxiliary Boiler Bank',mark:'♨',station:'boiler-bank',requires:'steam-header',cost:{rolledPlate:32,forgedCoupling:20,masonry:24,part:8},
+    effect:'Adds three units of steam capacity. The extra boiler burns a second Coke charge when serving more than seven units.'},
+  {id:'engine-works',name:'Engine Works',mark:'⚙',station:'engine-test-bench',requires:'electric-assembly',cost:{part:12,industrialSteel:24,standardUnit:18},jobs:[
+    {good:'dieselUnit',seconds:9,yield:2,inputs:{industrialSteel:2,electricMotor:1,standardUnit:2}}
+  ]},
+  {id:'polymer-plant',name:'Polymer Works',mark:'▦',station:'extrusion-press',requires:'engine-works',cost:{dieselUnit:9,gridCable:22,standardUnit:24},jobs:[
+    {good:'polymer',seconds:8,yield:3,inputs:{coke:2,gridCable:1}}
+  ]},
+  {id:'toolroom',name:'Precision Toolroom',mark:'◎',station:'precision-lathe',requires:'polymer-plant',cost:{dieselUnit:10,polymer:22,industrialSteel:30},jobs:[
+    {good:'precisionKit',seconds:11,yield:2,inputs:{industrialSteel:2,dieselUnit:1},freight:['machine','polymer',1]}
+  ]},
+  {id:'container-yard',name:'Container Yard',mark:'▧',station:'container-crane',requires:'toolroom',cost:{precisionKit:12,industrialSteel:32,gridCable:20},jobs:[
+    {good:'cargoBox',seconds:12,yield:2,inputs:{industrialSteel:3,precisionKit:1,polymer:2}}
+  ]},
+  {id:'cargo-ship',name:'Coastal Cargo Vessel',mark:'◒',station:'cargo-vessel',requires:'container-yard',cost:{cargoBox:15,dieselUnit:14,industrialSteel:35},
+    effect:'Opens a coastal route from Steelworks to the Trade Depot.'}
 ];
 const plansById = new Map(factoryPlans.map(plan=>[plan.id,plan]));
 const jobByGood = new Map();
@@ -2195,12 +2487,16 @@ const steamTrials = [
   {id:'first-shift',name:'First Steam Shift',seconds:10,plans:['rolling-floor','lathe-floor'],
     order:{rolledPlate:8,precisionFitting:6},reward:'Opens The Steam District.'},
   {id:'district-shift',name:'District Load Test',seconds:15,station:'steam-manifold',plans:['rolling-floor','lathe-floor','press-floor'],
-    order:{rolledPlate:12,precisionFitting:8,pressedPanel:6},reward:'Commissions the Steam District.'}
+    order:{rolledPlate:12,precisionFitting:8,pressedPanel:6},reward:'Commissions the Steam District.'},
+  {id:'boiler-endurance',name:'Boiler Endurance',seconds:20,station:'boiler-bank',extension:'boiler-expansion',
+    plans:['rolling-floor','lathe-floor','hammer-floor','press-floor'],
+    tip:'Stockpile iron and fittings before the trial. Close the press valve while making the couplings for the extra boiler.',
+    order:{rolledPlate:24,precisionFitting:16,forgedCoupling:12},reward:'Opens The Precision Shop after The Polymer Works.'}
 ];
 const steamMachines = factoryPlans.filter(plan=>plan.power);
 function steamCapacity(state) {
   if (!own(state,'steam-house')) return 0;
-  return own(state,'steam-header') ? 7 : 4;
+  return own(state,'boiler-expansion') ? 10 : own(state,'steam-header') ? 7 : 4;
 }
 function reservedPower(state) {
   return steamMachines.reduce((total,plan)=>total+(own(state,plan.id)&&state.steam.selected.includes(plan.id)?plan.power:0),0);
@@ -2218,20 +2514,21 @@ function setSteamPower(state,plan,selected) {
   return true;
 }
 function poweredPlans(state) {
-  if (!steamCapacity(state) || (!state.steam.burn && !stored(state,'coke'))) return [];
+  const charge=reservedPower(state)>7?2:1;
+  if (!steamCapacity(state) || (!state.steam.burn && stored(state,'coke')<charge)) return [];
   return state.steam.selected.filter(id=>own(state,id));
 }
 function burnSteam(state,powered) {
   const working = powered.some(id=>plansById.get(id).jobs.some(job=>enabled(state,job.good)));
   if (!working) return;
   if (!state.steam.burn) {
-    state.stock.coke -= 1;
-    state.steam.burn = 4;
+    state.stock.coke -= reservedPower(state)>7?2:1;
+    state.steam.burn = own(state,'feedwater-works') ? 6 : 4;
   }
   state.steam.burn--;
 }
 function trialAvailable(state,trial,stations) {
-  return own(state,'steam-house') && (!trial.station || stations.has(trial.station));
+  return own(state,'steam-house') && (!trial.station || stations.has(trial.station)) && (!trial.extension||own(state,trial.extension));
 }
 function trialProgress(state,trial) {
   return state.steam.trials[trial.id] ?? 0;
@@ -2255,8 +2552,8 @@ const freightStations = {
   iron:'Ironworks', steel:'Steelworks', machine:'Machine Works', depot:'Trade Depot'
 };
 const freightGoods = {
-  iron:['coke','ironBar'], steel:['industrialSteel','steelRail'],
-  machine:['trainWheelset','machineHousing'], depot:[]
+  iron:['coal','coke','ironBar'], steel:['industrialSteel','steelRail','polymer'],
+  machine:['trainWheelset','machineHousing','dieselUnit','precisionKit','cargoBox'], depot:[]
 };
 const railEdges = [
   ['iron','steel',6], ['steel','machine',8], ['machine','depot',9],
@@ -2274,10 +2571,13 @@ const railOrders = [
   {id:'wagon-renewal',title:'Wagon Renewal Contract',station:'freight-exchange',after:'market-opening',credits:48,repeat:true,
     needs:[['depot','trainWheelset',8],['depot','machineHousing',4]]},
   {id:'furnace-supply',title:'Furnace Supply Contract',station:'freight-exchange',after:'market-opening',credits:28,repeat:true,
-    needs:[['steel','coke',10],['steel','ironBar',6]]}
+    needs:[['steel','coke',10],['steel','ironBar',6]]},
+  {id:'coastal-service',title:'Coastal Cargo Service',station:'cargo-vessel',credits:150,
+    needs:[['depot','industrialSteel',30],['depot','cargoBox',12]],seaProof:30,
+    goal:'Bring 30 steel by coastal vessel and 12 containers to the Trade Depot.'}
 ];
 function emptyRail() {
-  return {inbound:{},trains:[],done:[],credits:0,rank:0,spares:0,delivered:0};
+  return {inbound:{},trains:[],done:[],credits:0,rank:0,spares:0,delivered:0,seaSteel:0};
 }
 function restoreRail(saved) {
   const rail = emptyRail();
@@ -2291,15 +2591,16 @@ function restoreRail(saved) {
       if (Number.isInteger(n) && n>0) (rail.inbound[station]??={})[good] = Math.min(stockLimit,n);
     }
   }
+  if(Number.isInteger(saved.seaSteel)) rail.seaSteel=Math.max(0,Math.min(1000000,saved.seaSteel));
   if (Array.isArray(saved.done)) {
     rail.done = [...new Set(saved.done.filter(id=>railOrders.some(order=>order.id===id&&!order.repeat)))];
   }
   if (Array.isArray(saved.trains)) {
     rail.trains = saved.trains.filter(train=>train && freightGoods[train.from]?.includes(train.good) &&
       Object.hasOwn(freightStations,train.to) && train.from!==train.to &&
-      Number.isInteger(train.amount) && train.amount>0 && train.amount<=12 &&
+      Number.isInteger(train.amount) && train.amount>0 && train.amount<=60 &&
       Number.isFinite(train.arrival) && Array.isArray(train.path) &&
-      train.path.every(id=>Object.hasOwn(freightStations,id))).slice(0,1+rail.spares);
+      train.path.every(id=>Object.hasOwn(freightStations,id))).slice(0,2+rail.spares);
   }
   return rail;
 }
@@ -2336,14 +2637,18 @@ function findRailRoute(stations,from,to,via='') {
 function freightQuote(state,stations,from,to,via,good,amount) {
   if (!own(state,'freight-engine')) return {error:'Build a freight locomotive in Production.'};
   if (!freightGoods[from]?.includes(good)) return {error:'Select a good produced at the origin.'};
-  if (!Number.isInteger(amount) || amount<1 || amount>12) return {error:'A train carries 1 to 12 units.'};
-  const route = findRailRoute(stations,from,to,via);
+  const sea=via==='sea';
+  const limit=cargoLimit(state,sea);
+  if (!Number.isInteger(amount) || amount<1 || amount>limit) return {error:'Capacity is '+limit+' units for this service.'};
+  const route = sea?coastalRoute(state,from,to,via):findRailRoute(stations,from,to,via);
   if (!route) return {error:'No route through that station. Choose another route.'};
-  const fuel = route.path.length-1;
+  const fuel = sea ? 4 : Math.max(route.path.length-1,Math.ceil(amount/12));
   const transit = state.rail.trains.filter(t=>t.to===to&&t.good===good).reduce((n,t)=>n+t.amount,0);
-  const loadedAtDestination = railStock(state,to,good)+transit;
-  const error = state.rail.trains.length>=1+state.rail.spares ? 'All locomotives are on the rails.' :
-    loadedAtDestination+amount>stockLimit ? 'The receiving warehouse has no room for this load.' :
+  const cart=good==='coal'&&to==='steel'?state.works.cart?.amount??0:0;
+  const loadedAtDestination = railStock(state,to,good)+transit+cart;
+  const error = sea&&state.rail.trains.some(t=>t.sea) ? 'The vessel is at sea.' :
+    !sea&&state.rail.trains.filter(t=>!t.sea).length>=1+state.rail.spares ? 'All locomotives are on the rails.' :
+    loadedAtDestination+amount>warehouseLimit(state) ? 'The receiving warehouse has no room for this load.' :
     stored(state,good)<amount ? 'The origin needs '+amount+' '+goods[good]+'.' :
     stored(state,'coke')<fuel+(good==='coke'?amount:0) ? 'Not enough Coke for fuel and cargo.' : '';
   return {...route,fuel,error};
@@ -2353,7 +2658,7 @@ function dispatchFreight(state,stations,now,from,to,via,good,amount) {
   if (quote.error) return quote;
   state.stock[good] -= amount;
   state.stock.coke -= quote.fuel;
-  state.rail.trains.push({from,to,good,amount,path:quote.path,arrival:now+quote.seconds*1000});
+  state.rail.trains.push({from,to,good,amount,path:quote.path,sea:Boolean(quote.sea),arrival:now+quote.seconds*1000});
   return quote;
 }
 function receiveFreight(state,now) {
@@ -2362,6 +2667,7 @@ function receiveFreight(state,now) {
     const receiving = state.rail.inbound[train.to]??={};
     receiving[train.good] = (receiving[train.good]??0)+train.amount;
     state.rail.delivered += train.amount;
+    if(train.sea&&train.to==='depot'&&train.good==='industrialSteel') state.rail.seaSteel+=train.amount;
     return false;
   });
 }
@@ -2370,7 +2676,7 @@ function orderUnlocked(state,order,stations) {
 }
 function orderReady(state,order,stations) {
   return orderUnlocked(state,order,stations) && !state.rail.done.includes(order.id) &&
-    order.needs.every(([station,good,amount])=>railStock(state,station,good)>=amount);
+    state.rail.seaSteel>=(order.seaProof??0)&&order.needs.every(([station,good,amount])=>railStock(state,station,good)>=amount);
 }
 function freightPayment(state,order) {
   return Math.round(order.credits*(5+state.rail.rank)/5);
@@ -2529,9 +2835,141 @@ function finishGridOrder(state,stations,order) {
   return true;
 }
 
+const storageTiers = [
+  {name:'Open stockyard',limit:48},
+  {name:'Wooden Crates',limit:72,station:'workbench',cost:{board:16,brick:18}},
+  {name:'Barrels',limit:108,station:'loom',cost:{board:24,copper:12}},
+  {name:'Bulk Storage',limit:160,station:'waterwheel',cost:{brick:40,mortar:26,board:24}},
+  {name:'Storage Facility',limit:240,station:'stationary-steam-engine',cost:{brick:62,masonry:24,ironBar:26}},
+  {name:'Shipping Depot',limit:320,station:'steam-locomotive',cost:{steelRail:24,industrialSteel:26,masonry:30},freight:18},
+  {name:'Containers',limit:420,station:'cargo-container',cost:{cargoBox:16,industrialSteel:40,polymer:24},freight:24},
+  {name:'Modern Freight',limit:520,station:'precision-lathe',cost:{precisionKit:24,dieselUnit:20,steelRail:45},freight:36},
+  {name:'Naval Shipping',limit:700,station:'cargo-vessel',cost:{cargoBox:40,dieselUnit:34,industrialSteel:60},freight:36,sea:60}
+];
+function ownsRecord(value,key) { return Object.hasOwn(value,key); }
+function freshWorks() { return {machines:{},wear:{},storage:0,cart:null,routes:[],union:{coal:false,construction:false}}; }
+function restoreWorks(saved) {
+  const data=freshWorks();
+  if (!saved||typeof saved!=='object') return data;
+  if(Number.isInteger(saved.storage)) data.storage=Math.max(0,Math.min(storageTiers.length-1,saved.storage));
+  for(const plan of factoryPlans) {
+    const tier=saved.machines?.[plan.id];
+    if(plan.jobs&&Number.isInteger(tier)&&tier>0&&tier<=2) data.machines[plan.id]=tier;
+    const wear=saved.wear?.[plan.id];
+    if(Number.isInteger(wear)&&wear>=0&&wear<24) data.wear[plan.id]=wear;
+  }
+  if(saved.cart&&Number.isFinite(saved.cart.end)&&Number.isInteger(saved.cart.amount)&&saved.cart.amount>0&&saved.cart.amount<=16) data.cart=saved.cart;
+  if(Array.isArray(saved.routes)) data.routes=saved.routes.filter(route=>route&&
+    freightGoods[route.from]?.includes(route.good)&&ownsRecord(freightStations,route.to)&&route.from!==route.to&&
+    typeof route.via==='string'&&Number.isInteger(route.amount)&&route.amount>0&&route.amount<=60&&Number.isFinite(route.next)).slice(0,4);
+  data.union.coal=saved.union?.coal===true;
+  data.union.construction=saved.union?.construction===true;
+  return data;
+}
+function warehouseLimit(state){ return storageTiers[state.works.storage].limit; }
+function cargoLimit(state,sea=false){
+  const tier=storageTiers[state.works.storage];
+  if(sea) return tier.sea??0;
+  for(let i=state.works.storage;i>0;i--) if(storageTiers[i].freight) return storageTiers[i].freight;
+  return 12;
+}
+function purchaseStorage(state,stations){
+  const next=storageTiers[state.works.storage+1];
+  if(!next||!stations.has(next.station)||!covers(state,next.cost)) return false;
+  spendWorks(state,next.cost);
+  state.works.storage++;
+  return true;
+}
+function spendWorks(state,cost) { for(const [id,n] of quantities(cost)) state.stock[id]-=n; }
+function machineTier(state,id){return state.works.machines[id]??0;}
+function workshopForPlan(plan){
+  return unlockSources[plan.station]??(plan.id==='assembly'?9:0);
+}
+function completeBlueprint(index){
+  return progress[index].unlocked.length===levels[index].recipes.length;
+}
+function machineUpgradeCost(plan,tier){
+  if(tier===1) return plan.electric||plan.power||workshopForPlan(plan)>=12 ?
+    {brick:28,masonry:14,copper:12} : {brick:22,mortar:14};
+  return {industrialSteel:24,part:12,gridCable:16,masonry:20};
+}
+function upgradeBlocker(state,plan,tier){
+  if(!own(state,plan.id)||!plan.jobs) return 'Build the machine first.';
+  if(tier>2) return 'Fully modernized';
+  const source=workshopForPlan(plan);
+  if(!completeBlueprint(source)) return 'Complete every recipe in '+levels[source].title+'.';
+  if(!own(state,'loader')) return 'Build the Gravity Hopper design first.';
+  if(tier===2&&!state.grid.done.includes('city-grid')) return 'Commission The Electric City.';
+  return '';
+}
+function retrofitMachine(state,plan){
+  const tier=machineTier(state,plan.id)+1;
+  if(upgradeBlocker(state,plan,tier)) return false;
+  const cost=machineUpgradeCost(plan,tier);
+  if(!covers(state,cost)) return false;
+  spendWorks(state,cost);
+  state.works.machines[plan.id]=tier;
+  return true;
+}
+function serviceCharge(state,id){
+  return machineTier(state,id)>=2 ? {brick:3,coke:2} : {brick:1,mortar:1};
+}
+function serviceMachine(state,id,serviced){
+  if(!machineTier(state,id)||serviced.has(id)) return true;
+  serviced.add(id);
+  const wear=state.works.wear[id]??0;
+  if(wear>=23){
+    const cost=serviceCharge(state,id);
+    if(!covers(state,cost)){serviced.delete(id);return false;}
+    spendWorks(state,cost);
+    state.works.wear[id]=0;
+  }else state.works.wear[id]=wear+1;
+  return true;
+}
+function cartAvailable(state){
+  const scheduled=state.rail.trains.filter(train=>train.good==='coal'&&train.to==='steel').reduce((n,t)=>n+t.amount,0);
+  return Math.max(0,Math.min(16,stored(state,'coal'),warehouseLimit(state)-railStock(state,'steel','coal')-scheduled));
+}
+function sendCoalCart(state,now,paid=false){
+  if(!own(state,'coal-yard')||state.works.cart||(paid&&state.rail.credits<3)) return false;
+  const amount=cartAvailable(state);
+  if(!amount) return false;
+  if(paid) state.rail.credits-=3;
+  state.stock.coal-=amount;
+  state.works.cart={amount,end:now+15000};
+  return true;
+}
+function routeFee(amount){return 3+Math.ceil(amount/12);}
+function advanceWorks(state,stations,now){
+  const cart=state.works.cart;
+  if(cart&&cart.end<=now){
+    const bunker=state.rail.inbound.steel??={};
+    bunker.coal=(bunker.coal??0)+cart.amount;
+    state.works.cart=null;
+  }
+  if(state.works.union.coal&&railStock(state,'steel','coal')<18) sendCoalCart(state,now,true);
+  for(const route of state.works.routes){
+    if(route.next>now) continue;
+    const {from,to,via,good,amount}=route;
+    const inbound=state.rail.trains.filter(t=>t.good===good&&t.to===to).reduce((n,t)=>n+t.amount,0);
+    if(railStock(state,to,good)+inbound>=amount*2) continue;
+    const fee=routeFee(amount),packing=Math.ceil(amount/12);
+    if(state.rail.credits<fee||stored(state,'masonry')<packing) continue;
+    const quote=dispatchFreight(state,stations,now,from,to,via,good,amount);
+    if(quote.error) continue;
+    state.rail.credits-=fee;
+    state.stock.masonry-=packing;
+    route.next=now+45000;
+  }
+}
+function coastalRoute(state,from,to,via){
+  return via==='sea'&&own(state,'cargo-ship')&&cargoLimit(state,true)>0&&
+    ((from==='steel'&&to==='depot')||(from==='depot'&&to==='steel')) ? {path:[from,to],seconds:45,sea:true} : null;
+}
+
 function emptyFactory(now) {
   return {built:[],stock:{},progress:{},paused:[],queue:[],dispatch:true,clock:now,
-    steam:{selected:[],burn:0,trials:{},commissions:[]},rail:emptyRail(),grid:emptyGrid()};
+    steam:{selected:[],burn:0,trials:{},commissions:[]},rail:emptyRail(),grid:emptyGrid(),works:freshWorks()};
 }
 function restoreFactory(saved,now) {
   const state = emptyFactory(now);
@@ -2550,7 +2988,7 @@ function restoreFactory(saved,now) {
   if (Array.isArray(steam?.selected)) {
     for (const id of steam.selected) setSteamPower(state,plansById.get(id),true);
   }
-  if (Number.isInteger(steam?.burn)) state.steam.burn = Math.max(0,Math.min(3,steam.burn));
+  if (Number.isInteger(steam?.burn)) state.steam.burn = Math.max(0,Math.min(5,steam.burn));
   for (const trial of steamTrials) {
     const value = steam?.trials?.[trial.id];
     if (Number.isInteger(value)) state.steam.trials[trial.id] = Math.max(0,Math.min(trial.seconds,value));
@@ -2558,6 +2996,7 @@ function restoreFactory(saved,now) {
   }
   state.rail = restoreRail(saved.rail);
   state.grid = restoreGrid(saved.grid);
+  state.works = restoreWorks(saved.works);
   return state;
 }
 function availablePlan(state,plan,stations) {
@@ -2583,7 +3022,7 @@ function queuedProject(state,stations) {
   return state.queue.map(id=>plansById.get(id)).find(plan=>availablePlan(state,plan,stations));
 }
 function reserveFor(state,stations) {
-  return queuedProject(state,stations)?.cost ?? {};
+  return state.works.union.construction&&state.rail.credits>=5 ? queuedProject(state,stations)?.cost??{} : {};
 }
 function boostTarget(state,stations,jobs=activeJobs(state,poweredPlans(state),allocateGrid(state,stations).powered)) {
   if (!dispatcherActive(state)) return null;
@@ -2593,22 +3032,18 @@ function boostTarget(state,stations,jobs=activeJobs(state,poweredPlans(state),al
     if (stored(state,good)<count) demand.set(good,2);
   }
   for (const job of jobs) {
-    if (stored(state,job.good)>=stockLimit) continue;
+    if (stored(state,job.good)>=warehouseLimit(state)) continue;
     for (const [input,count] of quantities(job.inputs)) {
       if (stored(state,input)-(reserve[input]??0)<count) demand.set(input,(demand.get(input)??0)+1);
     }
   }
-  const candidates = jobs.filter(job=>stored(state,job.good)<stockLimit && possibleOutput(state,job,reserve)>0);
+  const candidates = jobs.filter(job=>machineTier(state,job.plan)>0&&stored(state,job.good)<warehouseLimit(state) && possibleOutput(state,job,reserve)>0);
   candidates.sort((a,b)=>(demand.get(b.good)??0)-(demand.get(a.good)??0)||stored(state,a.good)-stored(state,b.good));
   return candidates[0]?.good ?? null;
 }
 function cycleLength(state,job,boost) {
-  let base = job.seconds;
-  if (own(state,'shaft')) base *= .75;
-  if (own(state,'governor')) base *= .75;
-  if (own(state,'waterworks')) base *= .8;
-  if (boost===job.good) base /= 1.5;
-  return base;
+  const tier=machineTier(state,job.plan);
+  return job.seconds*(tier===2?.70:tier===1?.82:1)/(boost===job.good?1.5:1);
 }
 function inputBatches(state,job,reserve) {
   const supplies = quantities(job.inputs).map(([good,count])=>Math.floor((stored(state,good)-(reserve[good]??0))/count));
@@ -2619,8 +3054,8 @@ function inputBatches(state,job,reserve) {
   return Math.max(0,Math.min(...supplies));
 }
 function possibleOutput(state,job,reserve) {
-  const maximum = own(state,'loader') ? 2 : 1;
-  const space = Math.floor((stockLimit-stored(state,job.good))/(job.yield??1));
+  const maximum = 1+machineTier(state,job.plan);
+  const space = Math.max(0,Math.floor((warehouseLimit(state)-stored(state,job.good))/(job.yield??1)));
   return Math.min(maximum,space,inputBatches(state,job,reserve));
 }
 function advanceFactory(state,now,stations,onMove) {
@@ -2630,10 +3065,16 @@ function advanceFactory(state,now,stations,onMove) {
   if (!elapsed) return false;
   const steps = Math.min(elapsed,hour/1000);
   for (let step=0;step<steps;step++) {
-    if (state.rail.trains.length) receiveFreight(state,state.clock+(step+1)*1000);
+    const at=state.clock+(step+1)*1000;
+    if (state.rail.trains.length) receiveFreight(state,at);
+    advanceWorks(state,stations,at);
     const move = step===steps-1 ? onMove : undefined;
     const project = queuedProject(state,stations);
-    if (project) buildPlan(state,project,stations);
+    if(project&&state.works.union.construction&&state.rail.credits>=5&&
+      stored(state,'masonry')>=2+(project.cost.masonry??0)&&buildPlan(state,project,stations)){
+      state.rail.credits-=5;
+      state.stock.masonry-=2;
+    }
     const reserve = reserveFor(state,stations);
     const powered = poweredPlans(state);
     burnSteam(state,powered);
@@ -2642,8 +3083,9 @@ function advanceFactory(state,now,stations,onMove) {
     const jobs = activeJobs(state,powered,grid.powered);
     const gridWorking=new Set();
     const boost = boostTarget(state,stations,jobs);
-    const working = new Set();
+    const working = new Set(), serviced=new Set();
     for (const job of jobs) {
+      if(possibleOutput(state,job,reserve)>0&&!serviceMachine(state,job.plan,serviced)) continue;
       if (inputBatches(state,job,reserve)>=1) {
         if (powered.includes(job.plan)) working.add(job.plan);
         if (grid.powered.includes(job.plan)) gridWorking.add(job.plan);
@@ -2825,11 +3267,13 @@ function makePlanCard(plan) {
   queue.setAttribute('aria-label','Queue '+plan.name);
   const actions = factoryElement('div','machine-actions');
   actions.append(build,queue);
+  const refit=plan.jobs?makeRetrofitCard(plan):null;
   card.append(title,effect,gate,costs,list,actions);
-  const section = gridPlanIds.has(plan.id) ? 'grid-buildings' : railPlanIds.has(plan.id) ? 'rail-buildings' : ironPlanIds.has(plan.id) ? 'iron-buildings' :
+  if(refit) card.append(refit.box);
+  const section = modernPlanIds.has(plan.id) ? 'modern-buildings' : gridPlanIds.has(plan.id) ? 'grid-buildings' : railPlanIds.has(plan.id) ? 'rail-buildings' : ironPlanIds.has(plan.id) ? 'iron-buildings' :
     plan.jobs && plan.id!=='assembly' ? 'factory-workshops' : 'factory-upgrades';
   byId(section).append(card);
-  cards.set(plan.id,{card,state,gate,costs,prices,list,rows,actions,build,queue});
+  cards.set(plan.id,{card,state,gate,costs,prices,list,rows,actions,build,queue,refit});
 }
 function renderFactory() {
   const canEnter = earned.has('kiln');
@@ -2837,6 +3281,7 @@ function renderFactory() {
   byId('factory-content').hidden = !canEnter;
   if (!canEnter) return;
   renderSteam();
+  renderWorks();
   byId('grid-build-group').hidden = !earned.has('dynamo');
   const electrical=allocateGrid(factory,earned);
   byId('rail-build-group').hidden = !factory.steam.commissions.includes('district-shift');
@@ -2847,7 +3292,7 @@ function renderFactory() {
   byId('dispatch-panel').hidden = !controller;
   byId('dispatch-toggle').checked = factory.dispatch;
   byId('dispatch-readout').textContent = !factory.dispatch ? 'Automation paused' :
-    boost ? goods[boost]+' is running 50% faster.' : 'No active production line to boost.';
+    boost ? goods[boost]+' is running 50% faster.' : 'No fitted production line to boost.';
   byId('factory-queue').textContent = factory.queue.length
     ? 'Build queue · '+factory.queue.map(id=>plansById.get(id).name).join(' · ') : 'Build queue is empty.';
   byId('queue-reserve').textContent = project
@@ -2888,6 +3333,7 @@ function renderFactory() {
       cell.classList.toggle('cost-ready',has>=qty);
     }
     item.list.hidden = !item.rows.size;
+    showRetrofit(plan,item,built);
     for (const [id,row] of item.rows) {
       const job = electricalJob(factory,jobByGood.get(id)), running = enabled(factory,id);
       const inputs = quantities(job.inputs).map(([good,count])=>count+' '+goods[good]);
@@ -2898,13 +3344,14 @@ function renderFactory() {
       const description = inputs.join(' + ');
       const seconds = Number(cycleLength(factory,job,boost).toFixed(1));
       const amount = possibleOutput(factory,job,reservation)*(job.yield??1);
-      const planned = (own(factory,'loader') ? 2 : 1)*(job.yield??1);
+      const planned = (1+machineTier(factory,plan.id))*(job.yield??1);
       const powerStatus = plan.electric && !electrical.powered.includes(plan.id) ? 'Waiting for grid power' :
         plan.power && !poweredPlans(factory).includes(plan.id) ?
         factory.steam.selected.includes(plan.id) ? 'Waiting for boiler fuel' : 'Steam valve closed' : '';
       row.status.textContent = !built ? 'Produces in '+seconds+'s'+(description ? ' · Uses '+description : '') :
-        !running ? 'Paused' : powerStatus ? powerStatus : !amount ? (stockLimit-stored(factory,id)<(job.yield??1) ? 'Stock full' : 'Waiting for inputs') :
+        !running ? 'Paused' : powerStatus ? powerStatus : !amount ? (warehouseLimit(factory)-stored(factory,id)<(job.yield??1) ? 'Stock full' : 'Waiting for inputs') :
         amount+' / '+seconds+'s'+(boost===id ? ' · Boosted' : '');
+      if (built&&running&&!powerStatus&&machineTier(factory,plan.id)&&factory.works.wear[plan.id]>=23&&!covers(factory,serviceCharge(factory,plan.id))) row.status.textContent='Waiting for maintenance goods';
       if (built && description) row.status.textContent += ' · '+description+' per batch';
       row.progress.hidden = !built;
       row.progress.value = factory.progress[id]??0;
@@ -2932,6 +3379,7 @@ function setupFactory() {
     factoryAction(()=>{ factory.dispatch = dispatch; });
   };
   setupRailControls();
+  setupWorks();
   setupGridUI();
   if (location.hash==='#grid') showGrid();
   else if (location.hash==='#rail') setRailView();
@@ -2939,7 +3387,7 @@ function setupFactory() {
   setInterval(updateFactory,1000);
 }
 
-const ironPlanIds = new Set(['coke-ovens','blast-furnace','hand-forge','steam-house','rolling-floor','lathe-floor','hammer-floor','steam-header','press-floor']);
+const ironPlanIds = new Set(['coal-yard','feedwater-works','boiler-expansion','coke-ovens','blast-furnace','hand-forge','steam-house','rolling-floor','lathe-floor','hammer-floor','steam-header','press-floor']);
 const steamControls = new Map();
 const trialCards = new Map();
 
@@ -2991,7 +3439,9 @@ function makeTrialCard(trial) {
   next.hidden = true;
   const actions = factoryElement('div','machine-actions');
   actions.append(button,next);
-  card.append(title,detail,readout,progress,costs,reward,actions);
+  const tip=factoryElement('p','machine-effect',trial.tip);
+  tip.hidden=!trial.tip;
+  card.append(title,detail,readout,progress,costs,tip,reward,actions);
   byId('steam-trials').append(card);
   trialCards.set(trial.id,{card,readout,progress,costs,lines,reward,button,next});
 }
@@ -3007,7 +3457,7 @@ function renderSteam() {
   const powered = poweredPlans(factory);
   byId('steam-capacity').textContent = demand+' / '+capacity+' power assigned';
   byId('steam-fuel').textContent = !capacity ? 'Build the Steam Engine House to open the steam valves.' :
-    stored(factory,'coke') || factory.steam.burn ? stored(factory,'coke')+' Coke in stock · 1 Coke per 4 seconds under load' : 'Boiler out of Coke. Power resumes when fuel arrives.';
+    stored(factory,'coke') || factory.steam.burn ? stored(factory,'coke')+' Coke in stock · '+(reservedPower(factory)>7?2:1)+' Coke per '+(own(factory,'feedwater-works')?6:4)+' seconds under load' : 'Boiler out of Coke. Power resumes when fuel arrives.';
   for (const plan of steamMachines) {
     const {row,toggle,status} = steamControls.get(plan.id);
     const built = own(factory,plan.id);
@@ -3024,7 +3474,7 @@ function renderSteam() {
     const available = trialAvailable(factory,trial,earned);
     const commissioned = factory.steam.commissions.includes(trial.id);
     const passed = trialProgress(factory,trial)>=trial.seconds;
-    const needed = trial.station && !earned.has(trial.station) ? items[trial.station][0] : 'Steam Engine House';
+    const needed = trial.station && !earned.has(trial.station) ? items[trial.station][0] : trial.extension ? plansById.get(trial.extension).name : 'Steam Engine House';
     entry.card.classList.toggle('trial-passed',commissioned);
     entry.readout.textContent = commissioned ? 'Commissioned' : !available ? 'Requires '+needed+'.' :
       passed ? 'Load test passed.' : trialProgress(factory,trial)+' / '+trial.seconds+' consecutive seconds under load';
@@ -3074,6 +3524,7 @@ function refreshRailOptions() {
   for (const [id,label] of Object.entries(freightStations)) {
     if (findRailRoute(earned,from,to,id)) viaSelect.append(optionValue(id,'Via '+label));
   }
+  if(coastalRoute(factory,from,to,'sea')) viaSelect.append(optionValue('sea','Coastal shipping'));
   if ([...viaSelect.options].some(option=>option.value===lastVia)) viaSelect.value = lastVia;
 }
 function setRailView() {
@@ -3148,7 +3599,7 @@ function renderRail() {
   const rail = factory.rail;
   const fleet = 1+rail.spares;
   byId('rail-status').textContent = latestFreightNotice;
-  byId('rail-totals').textContent = rail.trains.length+' / '+fleet+' trains in transit · '+rail.delivered+' units delivered';
+  byId('rail-totals').textContent = rail.trains.filter(t=>!t.sea).length+' / '+fleet+' trains in transit'+(rail.trains.some(t=>t.sea)?' · Vessel at sea':'')+' · '+rail.delivered+' units delivered';
   byId('rail-money').textContent = rail.credits;
   byId('rail-rank').textContent = 'Trade rank '+rail.rank+' · +'+rail.rank*20+'% contract payout';
   byId('rail-charter').textContent = rail.rank===5 ? 'Maximum trade rank' : 'Buy charter · '+charterCost(factory)+' credits';
@@ -3157,14 +3608,17 @@ function renderRail() {
   byId('rail-lease').disabled = rail.spares===2 || rail.credits<locomotiveCost(factory);
   const [from,to,via,good,amount] = readFreightForm();
   for (const option of byId('rail-good').options) option.textContent = goods[option.value] + ' · ' + stored(factory,option.value)+' in stock';
-  const route = findRailRoute(earned,from,to,via);
+  const route = via==='sea'?coastalRoute(factory,from,to,via):findRailRoute(earned,from,to,via);
+  byId('rail-amount').max=cargoLimit(factory,via==='sea');
   railDiagramSelection = route;
   drawRailDiagram(performance.now());
   const quote = freightQuote(factory,earned,from,to,via,good,amount);
   byId('rail-path').textContent = route ? route.path.map(id=>freightStations[id]).join(' → ')+
-    ' · '+route.seconds+'s · '+(route.path.length-1)+' Coke fuel' : '';
+    ' · '+route.seconds+'s · '+(quote.fuel??(route.sea?4:route.path.length-1))+' Coke fuel' : '';
   byId('rail-feedback').textContent = quote.error || 'Ready to dispatch.';
   byId('rail-go').disabled = Boolean(quote.error);
+  byId('rail-go').textContent=via==='sea'?'Dispatch vessel':'Dispatch train';
+  renderRoutes();
   for (const [id,{card,stock}] of stationCards) {
     card.classList.toggle('on-route',Boolean(route?.path.includes(id)));
     const items = quantities(rail.inbound[id]).filter(([,n])=>n>0).map(([key,n])=>n+' '+goods[key]);
@@ -3173,7 +3627,7 @@ function renderRail() {
   const now = Date.now();
   byId('rail-idle').hidden = Boolean(rail.trains.length);
   byId('rail-transit').replaceChildren(...rail.trains.map(train=>{
-    const entry = factoryElement('li',null,train.amount+' '+goods[train.good]+' · '+Math.max(0,Math.ceil((train.arrival-now)/1000))+'s');
+    const entry = factoryElement('li',null,(train.sea?'Vessel · ':'Train · ')+train.amount+' '+goods[train.good]+' · '+Math.max(0,Math.ceil((train.arrival-now)/1000))+'s');
     entry.append(factoryElement('small',null,train.path.map(id=>freightStations[id]).join(' → ')));
     return entry;
   }));
@@ -3183,7 +3637,8 @@ function renderRail() {
     const complete = rail.done.includes(order.id);
     card.card.hidden = !unlocked;
     card.card.classList.toggle('complete',complete);
-    card.amount.textContent = complete ? 'Completed' : freightPayment(factory,order)+' credits';
+    card.amount.textContent = complete ? 'Completed' : freightPayment(factory,order)+' credits'+
+      (order.seaProof?' · '+Math.min(order.seaProof,rail.seaSteel)+' / '+order.seaProof+' steel arrived by vessel':'');
     card.costs.hidden = complete;
     card.button.hidden = complete;
     card.button.disabled = !orderReady(factory,order,earned);
@@ -3254,7 +3709,7 @@ function railDiagramLine(ctx,a,b,highlight) {
 function trainPositions(train,now,points) {
   const distances = train.path.slice(1).map((to,i)=>{
     const from = train.path[i];
-    return railEdges.find(([a,b])=>a===from&&b===to||a===to&&b===from)?.[2]??1;
+    return train.sea?45:railEdges.find(([a,b])=>a===from&&b===to||a===to&&b===from)?.[2]??1;
   });
   const duration = distances.reduce((a,b)=>a+b,0);
   let time = Math.min(duration,Math.max(0,duration-(train.arrival-now)/1000));
@@ -3291,6 +3746,7 @@ function drawLocomotive(ctx,point,index,time) {
   }
   ctx.restore();
 }
+function routeIsCoastal(route){return route?.sea===true;}
 function drawRailDiagram(time) {
   const canvas=byId('rail-diagram');
   const width=canvas.clientWidth,height=canvas.clientHeight;
@@ -3321,10 +3777,21 @@ function drawRailDiagram(time) {
     ctx.fillStyle='#eaf0ea';
     ctx.fillText(freightStations[id],x,y+(id==='iron'||id==='machine'?-16:24));
   }
+  if(routeIsCoastal(railDiagramSelection)||factory.rail.trains.some(train=>train.sea)){
+    ctx.strokeStyle='#71b4c6';ctx.lineWidth=2;ctx.setLineDash([6,6]);ctx.beginPath();
+    ctx.moveTo(points.steel.x,points.steel.y+12);ctx.lineTo(points.depot.x,points.depot.y+12);ctx.stroke();ctx.setLineDash([]);
+  }
   const now=Date.now();
   factory.rail.trains.forEach((train,index)=>{
     const sample=motion.matches?Math.floor(now/1000)*1000:now;
-    drawLocomotive(ctx,trainPositions(train,sample,points),index,time);
+    const point=trainPositions(train,sample,points);
+    if(!train.sea) drawLocomotive(ctx,point,index,time);
+    else{
+      point.y+=12;
+      ctx.fillStyle='#89d9e8';ctx.beginPath();ctx.moveTo(point.x-13,point.y-2);ctx.lineTo(point.x+13,point.y-2);
+      ctx.lineTo(point.x+7,point.y+5);ctx.lineTo(point.x-8,point.y+5);ctx.fill();
+      ctx.fillRect(point.x-5,point.y-9,9,7);
+    }
   });
 }
 function tickLogistics(time) {
@@ -3607,6 +4074,192 @@ function renderGrid() {
   }
   for (const [good,cell] of gridStockLabels) cell.textContent=stored(factory,good);
   drawGridDiagram(flow);
+}
+
+const blueprintTiles=new Map();
+let blueprintLevel=-1;
+let blueprintTool='';
+const modernPlanIds=new Set(['engine-works','polymer-plant','toolroom','container-yard','cargo-ship']);
+function getBlueprintParts(workshop,tool){
+  const recipeByResult=new Map(workshop.recipes.map(recipe=>[recipe.result,recipe]));
+  const parts=[];
+  const seen=new Set();
+  function trace(id,depth){
+    const recipe=recipeByResult.get(id);
+    if(seen.has(id)) return;
+    seen.add(id);
+    parts.push({id,depth});
+    for(const input of recipe?.inputs??[]) trace(input,depth+1);
+  }
+  trace(tool,0);
+  return parts.sort((a,b)=>a.depth-b.depth);
+}
+function updateBlueprint(){
+  if(blueprintLevel!==chapter){
+    blueprintLevel=chapter;
+    blueprintTool='';
+    const options=[level.goal,...level.recipes.filter(r=>r.result!==level.goal&&definitions[r.result][1]==='tool').map(r=>r.result)];
+    byId('blueprint-tool').replaceChildren(...options.map(id=>optionValue(id,items[id][0])));
+    byId('blueprint-tool').value=level.goal;
+  }
+  const viewed=byId('blueprint-tool').value;
+  if(blueprintTool!==viewed){
+    blueprintTool=viewed;
+    blueprintTiles.clear();
+    byId('blueprint-title').textContent=items[viewed][0]+' blueprint';
+    const board=byId('blueprint-parts');
+    board.replaceChildren();
+    for(const {id,depth} of getBlueprintParts(level,viewed)){
+      const tile=factoryElement('li','blueprint-slot');
+      if(!depth) tile.classList.add('blueprint-machine');
+      const name=factoryElement('span',null,items[id][0]);
+      tile.append(icon(id),name);
+      board.append(tile);
+      blueprintTiles.set(id,tile);
+    }
+  }
+  let installed=0;
+  const additions=[];
+  for(const [id,tile] of blueprintTiles){
+    const discovered=nodes.has(id);
+    const complete=discovered&&!remaining(id);
+    if(complete) installed++;
+    tile.classList.toggle('discovered',discovered);
+    tile.classList.toggle('installed',complete);
+    tile.title=complete?'Installed':discovered?'Still used on the map':'Undiscovered part';
+  }
+  for(const id of nodes.keys()){
+    if(!remaining(id)&&!blueprintTiles.has(id)) additions.push(items[id][0]);
+  }
+  const archive=byId('blueprint-archive');
+  const key=additions.join(' · ');
+  if(archive.textContent!==key) archive.textContent=key;
+  byId('blueprint-archive-wrap').hidden=!additions.length;
+  byId('blueprint-status').textContent=installed+' / '+blueprintTiles.size+' parts installed · '+unlocked.length+' / '+recipes.length+' recipes';
+}
+function setWideMap(active){
+  byId('map-screen').classList.toggle('wide-workspace',active);
+  byId('wide-map').setAttribute('aria-pressed',String(active));
+  byId('wide-map').textContent=active?'Exit full-size':'Full-size map';
+  if(active) window.scrollTo(0,0);
+  requestAnimationFrame(fit);
+}
+function makeRetrofitCard(plan){
+  const box=factoryElement('div','machine-refit');
+  const title=factoryElement('strong');
+  const info=factoryElement('p','machine-effect');
+  const cost=factoryElement('p','machine-effect');
+  const upgrade=factoryButton('Install',()=>factoryAction(()=>{
+    if(retrofitMachine(factory,plan)){
+      announceFactory(plan.name+' upgraded.');
+      refresh();
+    }
+  }));
+  upgrade.setAttribute('aria-label','Upgrade '+plan.name);
+  box.append(title,info,cost,upgrade);
+  return {box,title,info,cost,upgrade};
+}
+function listCosts(cost) {
+  return quantities(cost).map(([good,n])=>Math.min(stored(factory,good),n)+' / '+n+' '+goods[good]).join(' · ');
+}
+function showRetrofit(plan,item,built){
+  if(!item.refit) return;
+  const {box,title,info,cost,upgrade}=item.refit;
+  box.hidden=!built;
+  if(!built)return;
+  const tier=machineTier(factory,plan.id);
+  const next=tier+1;
+  title.textContent=['Workshop machine','Fitted machine','Modernized machine'][tier];
+  const block=upgradeBlocker(factory,plan,next);
+  const fee=next<=2?machineUpgradeCost(plan,next):{};
+  info.textContent=block||(next===1?'Two batches per cycle. Uses a Brick and Mortar every 24 working seconds.':
+    'Three batches per cycle. Uses three Bricks and two Coke every 24 working seconds.');
+  cost.textContent=listCosts(fee);
+  upgrade.textContent=next===1?'Fit this machine':'Modernize this machine';
+  upgrade.hidden=next>2;
+  upgrade.disabled=Boolean(block)||!covers(factory,fee);
+}
+function renderWorks(){
+  const data=factory.works;
+  const current=storageTiers[data.storage],next=storageTiers[data.storage+1];
+  byId('warehouse-status').textContent=current.name+' · '+current.limit+' per good';
+  byId('warehouse-cost').textContent=next?listCosts(next.cost)+(earned.has(next.station)?'':' · Requires '+items[next.station][0]):'Top storage tier built.';
+  const upgrade=byId('warehouse-upgrade');
+  upgrade.hidden=!next;
+  upgrade.textContent=next?'Build '+next.name:'';
+  upgrade.disabled=!next||!earned.has(next.station)||!covers(factory,next.cost);
+  byId('coal-supply').hidden=!earned.has('coke');
+  const cart=data.cart;
+  byId('coal-status').textContent=railStock(factory,'steel','coal')+' Coal in furnace bunker · '+stored(factory,'coal')+' at colliery'+
+    (cart?' · '+cart.amount+' arriving in '+Math.max(0,Math.ceil((cart.end-Date.now())/1000))+'s':'');
+  byId('send-coal').disabled=Boolean(cart)||!own(factory,'coal-yard')||!cartAvailable(factory);
+  byId('union-production').hidden=!earned.has('freight-exchange');
+  byId('union-coal').checked=data.union.coal;
+  byId('union-construction').checked=data.union.construction;
+  byId('modern-build-group').hidden=!earned.has('engine-test-bench');
+}
+function addRoute(values){
+  const [from,to,via,good,amount]=values;
+  const route=via==='sea'?coastalRoute(factory,from,to,via):findRailRoute(earned,from,to,via);
+  if(!route||!freightGoods[from]?.includes(good)||!Number.isInteger(amount)||amount<1||
+    amount>cargoLimit(factory,via==='sea')||factory.works.routes.length>=4) return;
+  if(factory.works.routes.some(row=>row.from===from&&row.to===to&&row.good===good&&row.via===via)) {
+    announceRail('That supply route is already assigned.');return;
+  }
+  factory.works.routes.push({from,to,via,good,amount,next:Date.now()});
+  announceRail('Supply route assigned.');
+}
+let renderedRoutes='';
+function renderRoutes(){
+  const data=factory.works;
+  const rows=data.routes;
+  const network=byId('supply-routes');
+  const key=rows.map(row=>[row.from,row.to,row.via,row.good,row.amount].join(':')).join('|');
+  byId('route-save').disabled=rows.length>=4||!earned.has('freight-exchange');
+  if(key!==renderedRoutes){
+    renderedRoutes=key;
+    network.replaceChildren(...rows.map((row,index)=>{
+      const li=factoryElement('li');
+      li.append(factoryElement('strong',null,row.amount+' '+goods[row.good]+' · '+freightStations[row.from]+' to '+freightStations[row.to]),
+        factoryElement('small','route-state'),
+        factoryButton('Cancel route',()=>factoryAction(()=>{factory.works.routes.splice(index,1);})));
+      return li;
+    }));
+  }
+  rows.forEach((row,index)=>{
+    const waiting=Math.max(0,Math.ceil((row.next-Date.now())/1000));
+    const projected=railStock(factory,row.to,row.good)+factory.rail.trains.filter(t=>t.to===row.to&&t.good===row.good).reduce((n,t)=>n+t.amount,0);
+    const quote=freightQuote(factory,earned,row.from,row.to,row.via,row.good,row.amount);
+    network.children[index].querySelector('.route-state').textContent=routeFee(row.amount)+' credits plus packing and fuel · '+
+      (waiting?'Next departure in '+waiting+'s':projected>=row.amount*2?'Receiving buffer supplied':
+      factory.rail.credits<routeFee(row.amount)?'Waiting for wages':stored(factory,'masonry')<Math.ceil(row.amount/12)?'Waiting for packing kits':
+      quote.error||'Ready to depart');
+  });
+}
+function setupWorks(){
+  byId('blueprint-tool').onchange=updateBlueprint;
+  byId('refit-link').onclick=()=>{
+    const next=levels[chapter+1];
+    setFactoryView(true);
+    cards.get(next?.refit?.[0])?.card.scrollIntoView({block:'start'});
+  };
+  byId('wide-map').onclick=()=>setWideMap(!byId('map-screen').classList.contains('wide-workspace'));
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&byId('map-screen').classList.contains('wide-workspace'))setWideMap(false);
+  });
+  byId('warehouse-upgrade').onclick=()=>factoryAction(()=>{
+    if(purchaseStorage(factory,earned)) announceFactory(storageTiers[factory.works.storage].name+' built.');
+  });
+  byId('send-coal').onclick=()=>factoryAction(()=>sendCoalCart(factory,Date.now()));
+  byId('union-coal').onchange=event=>{
+    const value=event.target.checked;
+    factoryAction(()=>{factory.works.union.coal=value;});
+  };
+  byId('union-construction').onchange=event=>{
+    const value=event.target.checked;
+    factoryAction(()=>{factory.works.union.construction=value;});
+  };
+  byId('route-save').onclick=()=>factoryAction(()=>addRoute(readFreightForm()));
 }
 
 prepareGuide();
