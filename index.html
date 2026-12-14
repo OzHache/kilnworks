@@ -184,6 +184,17 @@
 .blueprint-slot.discovered{opacity:.86}.blueprint-slot.installed{opacity:1;border-style:solid;background:#325446;color:#e4ffed}.blueprint-machine{grid-column:1/-1;min-height:66px}
 .node{transition:opacity .5s,filter .5s}
 .node.archived{opacity:0;filter:blur(3px);pointer-events:none}
+.node.awaiting-file{pointer-events:none;z-index:5;border-color:var(--gold);box-shadow:0 0 18px #ffc58c66}
+.node.filing-away{transition:opacity .45s,filter .45s,transform .45s}
+.node.filing-away.archived{transform:translate(-50%,-70%) scale(.84)}
+.discovery-notice{position:absolute;z-index:7;left:12px;top:12px;max-width:calc(100% - 24px);display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid #967958;border-radius:8px;background:#24281f;color:var(--ink);pointer-events:none;box-shadow:0 4px 16px #080b09a3}
+.discovery-notice[hidden]{display:none}
+.discovery-notice .icon{flex:none;width:28px;height:28px;font-size:17px}
+.discovery-notice strong,.discovery-notice small{display:block}
+.discovery-notice small{color:var(--gold);font-size:11px}
+.blueprint-arrival{animation:blueprint-arrival .65s ease-out}
+@keyframes blueprint-arrival{from{background:#55533a;outline:2px solid var(--gold)}to{outline:2px solid transparent}}
+@media(prefers-reduced-motion:reduce){.node.filing-away,.blueprint-arrival{transition:none;animation:none}}
 .wire.archived{opacity:0;transition:opacity .45s}
 #blueprint-archive-wrap{max-height:100px;overflow:auto;font-size:12px}
 #blueprint-archive-wrap summary{cursor:pointer}
@@ -227,6 +238,7 @@
 <div class="viewport" id="viewport" aria-label="Pannable discovery map">
 <div class="grid" id="grid"></div>
 <div class="plane" id="plane"><svg class="wires" id="wires" width="1" height="1" aria-hidden="true"></svg></div>
+<div class="discovery-notice" id="discovery-notice" aria-hidden="true" hidden></div>
 <div class="map-controls"><button id="out" aria-label="Zoom out">−</button><span class="zoom" id="zoom"></span><button id="in" aria-label="Zoom in">+</button><button id="fit">Fit map</button></div>
 </div>
 <footer class="board-foot"><p class="status" id="status" role="status">Overlap two pieces or select them one at a time.</p><button class="small-button" id="hint">Get a hint</button></footer>
@@ -1987,7 +1999,7 @@ function refresh() {
   for (const [id,node] of nodes) {
     const count = remaining(id);
     node.classList.toggle('locked',count===0);
-    node.classList.toggle('archived',count===0);
+    node.classList.toggle('archived',count===0&&!node.classList.contains('awaiting-file'));
     node.inert=count===0;
     node.querySelector('.remaining').textContent = count;
     node.setAttribute('aria-label',items[id][0] + ', ' + count + ' open connections');
@@ -2100,18 +2112,46 @@ function merge(first, second) {
   const center = chapter === 0 && x !== undefined ? {x,y} : {x:(a.x+b.x)/2,y:(a.y+b.y)/2-150};
   positions[recipe.result] = freePosition(center,recipe.result);
   addNode(recipe.result,true);
+  const hasConnections=recipes.some((candidate,i)=>!unlocked.includes(i)&&candidate.inputs.includes(recipe.result));
+  if(!hasConnections) showFilingDiscovery(recipe.result);
   addLines(recipe);
   refresh();
-  if(remaining(recipe.result)) reveal(recipe.result);
+  reveal(recipe.result);
   save();
   const label = items[recipe.result][0];
-  message(unlocked.length === recipes.length ? 'Map complete. All discoveries are filed in the blueprint.' :
+  message(unlocked.length === recipes.length ? 'Discovered '+label+'. Map complete.' :
     recipe.result === 'kiln' ? 'Level complete. Production is open.' :
     recipe.result === level.goal && (chapter===10 || chapter===11) ? label + ' unlocked. Commission your steam works in Production.' :
     recipe.result === level.goal ? 'Level complete. ' + label + ' was added to your tools.' :
     kind === 'ingredient' ? 'Ingredient unlocked. ' + label + ' carries forward.' :
     kind === 'tool' ? 'Tool unlocked. ' + label + ' carries forward.' : 'Discovered ' + label + '.', 'good');
   return true;
+}
+function showFilingDiscovery(id) {
+  const node=nodes.get(id);
+  const notice=byId('discovery-notice');
+  const copy=document.createElement('div');
+  const name=document.createElement('strong');
+  const status=document.createElement('small');
+  name.textContent=items[id][0];
+  status.textContent='Discovered';
+  copy.append(name,status);
+  notice.replaceChildren(icon(id),copy);
+  notice.hidden=false;
+  node.classList.add('awaiting-file');
+  setTimeout(()=>{
+    if(nodes.get(id)!==node) return;
+    node.classList.remove('awaiting-file');
+    node.classList.add('filing-away','archived');
+    updateBlueprint();
+    const destination=blueprintTiles.get(id)??byId('blueprint-archive-wrap');
+    destination.classList.remove('blueprint-arrival');
+    requestAnimationFrame(()=>destination.classList.add('blueprint-arrival'));
+    status.textContent='Filed in blueprint';
+  },1250);
+  setTimeout(()=>{
+    if(notice.contains(copy)) notice.hidden=true;
+  },3400);
 }
 function freePosition(point,id) {
   const available = (x,y) => !Object.entries(positions).some(([other,p])=>other !== id &&
@@ -2263,6 +2303,8 @@ byId('reset').onclick = () => {
 };
 function openChapter(index) {
   if (index < 0 || index > furthest) return;
+  byId('discovery-notice').hidden=true;
+  byId('discovery-notice').replaceChildren();
   for (const node of nodes.values()) node.remove();
   nodes.clear();
   wires.replaceChildren();
@@ -4122,14 +4164,14 @@ function updateBlueprint(){
   const additions=[];
   for(const [id,tile] of blueprintTiles){
     const discovered=nodes.has(id);
-    const complete=discovered&&!remaining(id);
+    const complete=discovered&&!remaining(id)&&!nodes.get(id).classList.contains('awaiting-file');
     if(complete) installed++;
     tile.classList.toggle('discovered',discovered);
     tile.classList.toggle('installed',complete);
-    tile.title=complete?'Installed':discovered?'Still used on the map':'Undiscovered part';
+    tile.title=complete?'Installed':discovered?(remaining(id)?'Still used on the map':'Filing in blueprint'):'Undiscovered part';
   }
-  for(const id of nodes.keys()){
-    if(!remaining(id)&&!blueprintTiles.has(id)) additions.push(items[id][0]);
+  for(const [id,node] of nodes){
+    if(!remaining(id)&&!node.classList.contains('awaiting-file')&&!blueprintTiles.has(id)) additions.push(items[id][0]);
   }
   const archive=byId('blueprint-archive');
   const key=additions.join(' · ');
