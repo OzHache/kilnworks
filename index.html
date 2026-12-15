@@ -224,12 +224,15 @@
 }
 @media(prefers-reduced-motion:reduce){.node,.wire,.blueprint-slot{transition:none}}
 
+.danger-button{border-color:#905954;color:#ffd4c9}
+#control-form{margin:12px 0}.rail-transit .small-button{margin:5px 0}
+@media(max-width:510px){#control-content .rail-grid{flex-direction:column}}
 </style>
 </head>
 <body>
 <main class="shell">
 <header class="top"><div class="brand"><span class="mark" aria-hidden="true">⌘</span>Kilnworks</div><div class="top-actions"><button class="subtle" id="open-saves">Saves</button><button class="subtle" id="open-guide">Recipe book</button><button class="subtle" id="reset">Restart map</button></div></header>
-<nav class="mode-switch" aria-label="Game view"><button id="map-tab" aria-pressed="true">Discovery map</button><button id="factory-tab" aria-pressed="false">Production</button><button id="rail-tab" aria-pressed="false">Rail freight</button><button id="grid-tab" aria-pressed="false">Power grid</button></nav>
+<nav class="mode-switch" aria-label="Game view"><button id="map-tab" aria-pressed="true">Discovery map</button><button id="factory-tab" aria-pressed="false">Production</button><button id="rail-tab" aria-pressed="false">Rail freight</button><button id="grid-tab" aria-pressed="false">Power grid</button><button id="control-tab" aria-pressed="false">Controls</button></nav>
 <div id="map-screen">
 <nav class="chapter-controls" aria-label="Workshop navigation"><label>Workshop <select id="chapter"></select></label><span class="chapter-total" id="total"></span></nav>
 <div class="intro"><div><div class="eyebrow" id="level-number"></div><h1 id="level-title"></h1></div><p id="level-caption"></p></div>
@@ -244,7 +247,7 @@
 <footer class="board-foot"><p class="status" id="status" role="status">Overlap two pieces or select them one at a time.</p><button class="small-button" id="hint">Get a hint</button></footer>
 </section>
 <aside class="sidebar" aria-label="Level progress">
-<div class="goal" id="goal"><div class="eyebrow" id="goal-label">Level goal</div><div class="goal-row" id="goal-row"></div><p id="goal-text"></p><button class="small-button" id="next" hidden>Next workshop</button><button class="small-button" id="commission-link" hidden>Go to commissioning</button><button class="small-button" id="rail-link" hidden>Go to Rail freight</button><button class="small-button" id="grid-link" hidden>Go to Power grid</button><button class="small-button" id="refit-link" hidden>Open machine upgrade</button></div>
+<div class="goal" id="goal"><div class="eyebrow" id="goal-label">Level goal</div><div class="goal-row" id="goal-row"></div><p id="goal-text"></p><button class="small-button" id="next" hidden>Next workshop</button><button class="small-button" id="commission-link" hidden>Go to commissioning</button><button class="small-button" id="rail-link" hidden>Go to Rail freight</button><button class="small-button" id="grid-link" hidden>Go to Power grid</button><button class="small-button" id="refit-link" hidden>Open machine upgrade</button><button class="small-button" id="control-link" hidden>Open Controls</button></div>
 <section class="blueprint" aria-labelledby="blueprint-title"><h2 id="blueprint-title"></h2><label class="blueprint-picker">Tool <select id="blueprint-tool"></select></label><p id="blueprint-status"></p><ol id="blueprint-parts"></ol><details id="blueprint-archive-wrap" hidden><summary>Filed discoveries</summary><div id="blueprint-archive"></div></details></section>
 <section class="section"><h2>Tools</h2><ol id="tools"></ol><p class="tool-note">Unlocked tools carry forward.</p></section>
 <section class="section"><h2>Unlocked ingredients</h2><ol id="ingredients"></ol><p class="empty" id="ingredients-empty">Find ingredients to use in later workshops.</p></section>
@@ -366,9 +369,29 @@
   </div>
 </section>
 
+<section id="control-screen" class="factory-screen" aria-labelledby="control-title" hidden>
+  <div class="factory-intro"><div><h1 id="control-title">Controls</h1><p>Install stock limit rules on individual production lines.</p></div></div>
+  <section class="factory-lock" id="control-lock"><h2>Build a Control Desk</h2><p>Discover the Control Cabinet at The Relay Works, then build the Relay Bench and Control Desk in Production.</p><button id="control-production" class="small-button">Open Production</button></section>
+  <div id="control-content" hidden>
+    <p class="factory-notice" id="control-status" role="status"></p>
+    <div class="rail-grid">
+      <section class="rail-panel"><h2>Stock limit rules</h2>
+        <p>Each new rule costs two Control Relays. A line holds when its next batch would exceed the limit, and resumes when there’s room again. A manual pause still applies.</p>
+        <form id="control-form" class="rail-form">
+          <label>Production line <select id="control-good" required></select></label>
+          <label>Stock limit <input id="control-target" type="number" min="1" step="1" value="12" required></label>
+          <div class="rail-send"><button id="control-save" class="small-button machine-build" type="submit">Save rule</button></div>
+        </form>
+        <ul id="control-rules" class="rail-transit"></ul><p id="control-empty" class="machine-effect">No rules installed.</p>
+      </section>
+      <aside class="rail-panel"><h2>First Control Cycle</h2><p>Get any active line to hold at its stock limit, then deliver four Control Relays to commission the desk.</p><p id="control-stock" class="machine-effect"></p><p id="control-test" class="machine-effect"></p><button id="control-commission" class="small-button machine-build">Commission controls</button></aside>
+    </div>
+  </div>
+</section>
+
 </main>
 <dialog id="guide" class="guide" aria-labelledby="guide-title"><header><h2 id="guide-title">Recipe book</h2><form method="dialog"><button class="small-button">Close</button></form></header><p>Open a workshop to reveal its recipes.</p><div id="guide-levels"></div></dialog>
-<dialog id="save-dialog" class="guide" aria-labelledby="save-title"><header><h2 id="save-title">Saves</h2><form method="dialog"><button class="small-button">Close</button></form></header><p>Export your progress or move it to another browser or site.</p><div class="save-buttons"><button class="small-button" id="save-export">Export save</button></div><div class="save-buttons"><label for="save-file">Kilnworks save file</label><input id="save-file" type="file" accept=".json,application/json"><button class="small-button" id="save-import">Import save</button></div><p id="save-status" role="status"></p></dialog>
+<dialog id="save-dialog" class="guide" aria-labelledby="save-title"><header><h2 id="save-title">Saves</h2><form method="dialog"><button class="small-button">Close</button></form></header><p>Export your progress or move it to another browser or site.</p><div class="save-buttons"><button class="small-button" id="save-export">Export save</button></div><div class="save-buttons"><label for="save-file">Kilnworks save file</label><input id="save-file" type="file" accept=".json,application/json"><button class="small-button" id="save-import">Import save</button></div><div class="save-buttons"><button class="small-button danger-button" id="reset-all" type="button">Reset all progress</button></div><p id="save-status" role="status"></p></dialog>
 <script>
 'use strict';
 const items = {
@@ -1004,6 +1027,28 @@ const levels = [
     {"inputs": ["woven-strap", "dock-timber"], "result": "cargo-sling"},
     {"inputs": ["cargo-sling", "weatherproof-container"], "result": "sling-load"},
     {"inputs": ["coastal-route", "dock-schedule"], "result": "scheduled-shipping"}
+  ]},
+  {title: "The Relay Works", goal: "control-cabinet", starters: ["soft-iron-strip", "contact-foil", "phenolic-sheet", "clock-spring", "copper-rivet"], imports: ["insulated-wire", "precision-lathe", "power-meter", "composite-sheet", "busbar", "grid-relay"], requiresOrder: "coastal-service", recipes: [
+    {"inputs": ["soft-iron-strip", "insulated-wire"], "result": "relay-coil"},
+    {"inputs": ["contact-foil", "precision-lathe"], "result": "trimmed-contacts"},
+    {"inputs": ["clock-spring", "soft-iron-strip"], "result": "relay-armature"},
+    {"inputs": ["relay-armature", "relay-coil"], "result": "moving-relay"},
+    {"inputs": ["moving-relay", "trimmed-contacts"], "result": "control-relay"},
+    {"inputs": ["phenolic-sheet", "precision-lathe"], "result": "terminal-plate"},
+    {"inputs": ["terminal-plate", "copper-rivet"], "result": "terminal-strip"},
+    {"inputs": ["terminal-strip", "control-relay"], "result": "relay-module"},
+    {"inputs": ["relay-module", "power-meter"], "result": "relay-bench"},
+    {"inputs": ["relay-bench", "control-relay"], "result": "tested-relay"},
+    {"inputs": ["phenolic-sheet", "composite-sheet"], "result": "cabinet-shell"},
+    {"inputs": ["cabinet-shell", "busbar"], "result": "cabinet-backplane"},
+    {"inputs": ["cabinet-backplane", "tested-relay"], "result": "control-cabinet"},
+    {"inputs": ["relay-bench", "clock-spring"], "result": "delay-mechanism"},
+    {"inputs": ["delay-mechanism", "control-relay"], "result": "timed-relay"},
+    {"inputs": ["trimmed-contacts", "terminal-strip"], "result": "auxiliary-contact"},
+    {"inputs": ["auxiliary-contact", "grid-relay"], "result": "interlock"},
+    {"inputs": ["interlock", "control-cabinet"], "result": "protected-cabinet"},
+    {"inputs": ["timed-relay", "control-cabinet"], "result": "scheduled-controller"},
+    {"inputs": ["scheduled-controller", "power-meter"], "result": "metered-controller"}
   ]}
 ];
 const definitions = {
@@ -1679,7 +1724,32 @@ const definitions = {
   "coastal-freight": ["Coastal Freight", "project"],
   "cargo-sling": ["Cargo Sling", "project"],
   "sling-load": ["Sling Load", "project"],
-  "scheduled-shipping": ["Scheduled Shipping", "project"]
+  "scheduled-shipping": ["Scheduled Shipping", "project"],
+  "soft-iron-strip": ["Soft Iron Strip", "ingredient"],
+  "contact-foil": ["Contact Foil", "ingredient"],
+  "phenolic-sheet": ["Phenolic Sheet", "ingredient"],
+  "clock-spring": ["Clock Spring", "ingredient"],
+  "copper-rivet": ["Copper Rivet", "ingredient"],
+  "relay-coil": ["Relay Coil", "project"],
+  "trimmed-contacts": ["Trimmed Contacts", "project"],
+  "relay-armature": ["Relay Armature", "ingredient"],
+  "moving-relay": ["Moving Relay", "project"],
+  "control-relay": ["Control Relay", "ingredient"],
+  "terminal-plate": ["Terminal Plate", "project"],
+  "terminal-strip": ["Terminal Strip", "project"],
+  "relay-module": ["Relay Module", "project"],
+  "relay-bench": ["Relay Bench", "tool"],
+  "tested-relay": ["Tested Relay", "project"],
+  "cabinet-shell": ["Cabinet Shell", "project"],
+  "cabinet-backplane": ["Cabinet Backplane", "project"],
+  "control-cabinet": ["Control Cabinet", "tool"],
+  "delay-mechanism": ["Delay Mechanism", "project"],
+  "timed-relay": ["Timed Relay", "project"],
+  "auxiliary-contact": ["Auxiliary Contact", "project"],
+  "interlock": ["Interlock", "project"],
+  "protected-cabinet": ["Protected Cabinet", "project"],
+  "scheduled-controller": ["Scheduled Controller", "project"],
+  "metered-controller": ["Metered Controller", "project"]
 };
 const unlockSources = {
   "mortar": 0,
@@ -1794,7 +1864,11 @@ const unlockSources = {
   "cargo-container": 25,
   "container-crane": 25,
   "marine-drive": 25,
-  "cargo-vessel": 25
+  "cargo-vessel": 25,
+  "relay-armature": 26,
+  "control-relay": 26,
+  "relay-bench": 26,
+  "control-cabinet": 26
 };
 const appearances = {
   tool: ['⚒','#654732','#ffc58c'],
@@ -1806,6 +1880,38 @@ for (const [id,[label,kind]] of Object.entries(definitions)) {
 }
 const storageKey = 'kilnworks-campaign-v2';
 const legacyKey = 'kilnworks-level-one-v1';
+const resetKey='kilnworks-reset-v1';
+const initialReset=readResetMarker();
+let reloadingGame=false;
+function readResetMarker(){
+  try {return localStorage.getItem(resetKey);}
+  catch {return null;}
+}
+function reloadAfterReset(){
+  if(reloadingGame) return;
+  reloadingGame=true;
+  if(location.hash) location.replace(location.href.split('#')[0]);
+  else location.reload();
+}
+function resetObserved(){
+  if(reloadingGame) return true;
+  if(readResetMarker()!==initialReset){
+    reloadAfterReset();
+    return true;
+  }
+  return false;
+}
+function clearGameStorage(storage){
+  const keys=[storageKey,legacyKey,factoryKey];
+  const previous=keys.map(key=>[key,storage.getItem(key)]);
+  try{
+    for(const key of keys) storage.removeItem(key);
+    storage.setItem(resetKey,Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));
+  }catch(error){
+    for(const [key,value] of previous) if(value!==null) storage.setItem(key,value);
+    throw error;
+  }
+}
 const totalRecipes = levels.reduce((count,workshop)=>count+workshop.recipes.length,0);
 const progress = levels.map(() => ({unlocked:[], positions:{}}));
 const earned = new Set();
@@ -1878,6 +1984,7 @@ function refreshFurthest() {
   }
 }
 function save() {
+  if(resetObserved()) return;
   try { localStorage.setItem(storageKey, JSON.stringify({chapter, earned:[...earned],progress})); } catch {}
 }
 function remaining(id) {
@@ -2063,7 +2170,7 @@ function refresh() {
     byId('goal-label').textContent = 'Industrial Revolution complete';
     byId('goal-text').textContent = 'The Dynamo is now available.';
   }
-  if(won&&level.order==='coastal-service'&&!needsFreight){byId('goal-label').textContent='Coastal service commissioned';byId('goal-text').textContent='The Container Port is ready for ongoing freight.';}
+  if(won&&level.order==='coastal-service'&&!needsFreight){byId('goal-label').textContent='Coastal service commissioned';byId('goal-text').textContent='The Relay Works is now available.';}
   byId('commission-link').hidden = !needsCommission;
   byId('rail-link').hidden = !needsFreight;
   const electrical = gridOrders.find(order=>order.id===level.gridOrder);
@@ -2087,6 +2194,12 @@ function refresh() {
     byId('goal-label').textContent='Boiler trial required';
     byId('goal-text').textContent='Complete Boiler Endurance in Production.';
     byId('commission-link').hidden=false;
+  }
+  const relayStage=won&&level.goal==='control-cabinet';
+  byId('control-link').hidden=!relayStage;
+  if(relayStage){
+    byId('goal-label').textContent=factory.controls.commissioned?'Relay Works commissioned':'Control trial required';
+    byId('goal-text').textContent=factory.controls.commissioned?'Stock rules are ready for ongoing use.':'Complete First Control Cycle in Controls.';
   }
   updateBlueprint();
   byId('next').hidden = !won || chapter >= furthest;
@@ -2387,7 +2500,7 @@ const goods = {
   rolledPlate:'Rolled Iron Plate', precisionFitting:'Precision Fitting', pressedPanel:'Pressed Panel', forgedCoupling:'Forged Coupling',
   industrialSteel:'Steel Plate', steelRail:'Steel Rail', trainWheelset:'Wheelset', machineHousing:'Machine Housing',
   gridCable:'Copper Cable', electricMotor:'Electric Motor', standardUnit:'Standard Assembly', electricFan:'Electric Fan',
-  coal:'Coal', dieselUnit:'Diesel Engine', polymer:'Polymer Profile', precisionKit:'Precision Kit', cargoBox:'Cargo Container'
+  coal:'Coal', dieselUnit:'Diesel Engine', polymer:'Polymer Profile', precisionKit:'Precision Kit', cargoBox:'Cargo Container', controlRelay:'Control Relay'
 };
 const factoryPlans = [
   {id:'yard',name:'Kiln Yard',mark:'♨',station:'kiln',cost:{},jobs:[
@@ -2513,7 +2626,12 @@ const factoryPlans = [
     {good:'cargoBox',seconds:12,yield:2,inputs:{industrialSteel:3,precisionKit:1,polymer:2}}
   ]},
   {id:'cargo-ship',name:'Coastal Cargo Vessel',mark:'◒',station:'cargo-vessel',requires:'container-yard',cost:{cargoBox:15,dieselUnit:14,industrialSteel:35},
-    effect:'Opens a coastal route from Steelworks to the Trade Depot.'}
+    effect:'Opens a coastal route from Steelworks to the Trade Depot.'},
+  {id:'relay-bench-works',name:'Relay Bench',mark:'⌁',station:'relay-bench',requires:'toolroom',cost:{precisionKit:12,gridCable:18,standardUnit:14},jobs:[
+    {good:'controlRelay',seconds:8,yield:2,inputs:{gridCable:2,precisionKit:1,polymer:1}}
+  ]},
+  {id:'control-desk',name:'Control Desk',mark:'⊞',station:'control-cabinet',requires:'relay-bench-works',cost:{controlRelay:8,part:10,standardUnit:16},
+    effect:'Opens stock limit rules and the First Control Cycle trial.'}
 ];
 const plansById = new Map(factoryPlans.map(plan=>[plan.id,plan]));
 const jobByGood = new Map();
@@ -2561,7 +2679,7 @@ function poweredPlans(state) {
   return state.steam.selected.filter(id=>own(state,id));
 }
 function burnSteam(state,powered) {
-  const working = powered.some(id=>plansById.get(id).jobs.some(job=>enabled(state,job.good)));
+  const working = powered.some(id=>plansById.get(id).jobs.some(job=>scheduledJob(state,job)));
   if (!working) return;
   if (!state.steam.burn) {
     state.stock.coke -= reservedPower(state)>7?2:1;
@@ -2826,7 +2944,7 @@ function allocateGrid(state,stations) {
   const watts={};
   for (const id of state.grid.priority) {
     const plan=plansById.get(id);
-    if (!own(state,id)||!enabled(state,plan.jobs[0].good)) continue;
+    if (!own(state,id)||!scheduledJob(state,jobByGood.get(plan.jobs[0].good))) continue;
     let demand=plantDemand(state,plan);
     const available={...capacity}, generation={...supply};
     while (demand>0) {
@@ -3009,9 +3127,57 @@ function coastalRoute(state,from,to,via){
     ((from==='steel'&&to==='depot')||(from==='depot'&&to==='steel')) ? {path:[from,to],seconds:45,sea:true} : null;
 }
 
+function newControls(){return {rules:{},commissioned:false};}
+function restoreControls(saved){
+  const state=newControls();
+  if(!saved||typeof saved!=='object') return state;
+  for(const good of jobByGood.keys()){
+    const target=saved.rules?.[good];
+    if(Number.isInteger(target)&&target>=1&&target<=stockLimit) state.rules[good]=target;
+  }
+  state.commissioned=saved.commissioned===true;
+  return state;
+}
+function outputLimit(state,job){
+  const limit=warehouseLimit(state);
+  if(!own(state,'control-desk')) return limit;
+  return Math.min(limit,state.controls.rules[job.good]??limit);
+}
+function controlHolding(state,job){
+  return own(state,'control-desk')&&Object.hasOwn(state.controls.rules,job.good)&&
+    stored(state,job.good)+(job.yield??1)>outputLimit(state,job);
+}
+function scheduledJob(state,job){
+  return enabled(state,job.good)&&!controlHolding(state,electricalJob(state,job));
+}
+function setStockRule(state,good,target){
+  const job=jobByGood.get(good);
+  if(!job||!own(state,'control-desk')||!own(state,job.plan)||!Number.isInteger(target)||
+    target<1||target>warehouseLimit(state)) return false;
+  if(!Object.hasOwn(state.controls.rules,good)){
+    if(stored(state,'controlRelay')<2) return false;
+    state.stock.controlRelay-=2;
+  }
+  state.controls.rules[good]=target;
+  return true;
+}
+function canCommissionControls(state){
+  return !state.controls.commissioned&&own(state,'control-desk')&&stored(state,'controlRelay')>=4&&
+    Object.keys(state.controls.rules).some(good=>{
+      const job=jobByGood.get(good);
+      return enabled(state,good)&&controlHolding(state,electricalJob(state,job));
+    });
+}
+function commissionControls(state){
+  if(!canCommissionControls(state)) return false;
+  state.stock.controlRelay-=4;
+  state.controls.commissioned=true;
+  return true;
+}
+
 function emptyFactory(now) {
   return {built:[],stock:{},progress:{},paused:[],queue:[],dispatch:true,clock:now,
-    steam:{selected:[],burn:0,trials:{},commissions:[]},rail:emptyRail(),grid:emptyGrid(),works:freshWorks()};
+    steam:{selected:[],burn:0,trials:{},commissions:[]},rail:emptyRail(),grid:emptyGrid(),works:freshWorks(),controls:newControls()};
 }
 function restoreFactory(saved,now) {
   const state = emptyFactory(now);
@@ -3039,6 +3205,7 @@ function restoreFactory(saved,now) {
   state.rail = restoreRail(saved.rail);
   state.grid = restoreGrid(saved.grid);
   state.works = restoreWorks(saved.works);
+  state.controls = restoreControls(saved.controls);
   return state;
 }
 function availablePlan(state,plan,stations) {
@@ -3052,7 +3219,7 @@ function buildPlan(state,plan,stations) {
   return true;
 }
 function activeJobs(state,powered=poweredPlans(state),electric=[]) {
-  return [...jobByGood.values()].filter(job=>own(state,job.plan)&&enabled(state,job.good)&&
+  return [...jobByGood.values()].filter(job=>own(state,job.plan)&&scheduledJob(state,job)&&
     (!plansById.get(job.plan).power || powered.includes(job.plan)) &&
     (!plansById.get(job.plan).electric || electric.includes(job.plan))).map(job=>electricalJob(state,job));
 }
@@ -3097,7 +3264,7 @@ function inputBatches(state,job,reserve) {
 }
 function possibleOutput(state,job,reserve) {
   const maximum = 1+machineTier(state,job.plan);
-  const space = Math.max(0,Math.floor((warehouseLimit(state)-stored(state,job.good))/(job.yield??1)));
+  const space = Math.max(0,Math.floor((outputLimit(state,job)-stored(state,job.good))/(job.yield??1)));
   return Math.min(maximum,space,inputBatches(state,job,reserve));
 }
 function advanceFactory(state,now,stations,onMove) {
@@ -3171,6 +3338,7 @@ function loadFactory() {
   catch { return emptyFactory(Date.now()); }
 }
 function saveFactory() {
+  if(resetObserved()) return;
   try {
     factorySnapshot = JSON.stringify(factory);
     localStorage.setItem(factoryKey,factorySnapshot);
@@ -3196,21 +3364,24 @@ function factoryButton(text,action) {
   button.onclick = action;
   return button;
 }
-function setFactoryView(show,rail=false,grid=false) {
+function setFactoryView(show,rail=false,grid=false,controls=false) {
   factoryVisible = show;
   railVisible = rail;
   gridVisible = grid;
+  controlsVisible=controls;
+  byId('control-screen').hidden=!controls;
+  byId('control-tab').setAttribute('aria-pressed',String(controls));
   byId('grid-screen').hidden = !grid;
   byId('grid-tab').setAttribute('aria-pressed',String(grid));
   byId('rail-screen').hidden = !rail;
   byId('rail-tab').setAttribute('aria-pressed',String(rail));
-  byId('map-screen').hidden = show || rail || grid;
+  byId('map-screen').hidden = show || rail || grid || controls;
   byId('factory-screen').hidden = !show;
-  byId('map-tab').setAttribute('aria-pressed',String(!show && !rail && !grid));
+  byId('map-tab').setAttribute('aria-pressed',String(!show && !rail && !grid && !controls));
   byId('factory-tab').setAttribute('aria-pressed',String(show));
   if (show) {
     updateFactory();
-  } else if (grid) {
+  } else if (grid || controls) {
     updateFactory();
   } else if (!rail) {
     refresh();
@@ -3218,6 +3389,7 @@ function setFactoryView(show,rail=false,grid=false) {
   }
 }
 function updateFactory() {
+  if(resetObserved()) return;
   synchronizeFactory();
   if (advanceFactory(factory,Date.now(),earned,factoryVisible ? animateTransfer : undefined)) saveFactory();
   if (factoryVisible) {
@@ -3227,14 +3399,17 @@ function updateFactory() {
   }
   if (railVisible) renderRail();
   if (gridVisible) renderGrid();
+  if(controlsVisible) renderControls();
 }
 function factoryAction(action) {
+  if(resetObserved()) return;
   updateFactory();
   action();
   saveFactory();
   if (factoryVisible) renderFactory();
   if (railVisible) renderRail();
   if (gridVisible) renderGrid();
+  if(controlsVisible) renderControls();
 }
 function announceFactory(text) {
   byId('factory-status').textContent = text;
@@ -3391,7 +3566,7 @@ function renderFactory() {
         plan.power && !poweredPlans(factory).includes(plan.id) ?
         factory.steam.selected.includes(plan.id) ? 'Waiting for boiler fuel' : 'Steam valve closed' : '';
       row.status.textContent = !built ? 'Produces in '+seconds+'s'+(description ? ' · Uses '+description : '') :
-        !running ? 'Paused' : powerStatus ? powerStatus : !amount ? (warehouseLimit(factory)-stored(factory,id)<(job.yield??1) ? 'Stock full' : 'Waiting for inputs') :
+        !running ? 'Paused' : controlHolding(factory,job)?'Holding at stock limit':powerStatus ? powerStatus : !amount ? (warehouseLimit(factory)-stored(factory,id)<(job.yield??1) ? 'Stock full' : 'Waiting for inputs') :
         amount+' / '+seconds+'s'+(boost===id ? ' · Boosted' : '');
       if (built&&running&&!powerStatus&&machineTier(factory,plan.id)&&factory.works.wear[plan.id]>=23&&!covers(factory,serviceCharge(factory,plan.id))) row.status.textContent='Waiting for maintenance goods';
       if (built && description) row.status.textContent += ' · '+description+' per batch';
@@ -3423,7 +3598,9 @@ function setupFactory() {
   setupRailControls();
   setupWorks();
   setupGridUI();
-  if (location.hash==='#grid') showGrid();
+  setupControlUI();
+  if(location.hash==='#controls') openControls();
+  else if (location.hash==='#grid') showGrid();
   else if (location.hash==='#rail') setRailView();
   else setFactoryView(location.hash==='#production');
   setInterval(updateFactory,1000);
@@ -3868,6 +4045,18 @@ function setupPortableSaves() {
   const dialog=byId('save-dialog');
   const status=byId('save-status');
   const picker=byId('save-file');
+  window.addEventListener('storage',event=>{
+    if(event.key===resetKey) resetObserved();
+  });
+  byId('reset-all').onclick=()=>{
+    if(!window.confirm('Reset all Kilnworks progress in this browser? Discoveries, machines, stock, freight, and credits will be cleared. Export a save first if you want to keep them.')) return;
+    try{
+      clearGameStorage(localStorage);
+      reloadAfterReset();
+    }catch{
+      status.textContent='Could not reset progress. Check your browser storage permissions.';
+    }
+  };
   byId('open-saves').onclick=()=>{ status.textContent=''; dialog.showModal(); };
   byId('save-export').onclick=()=>{
     updateFactory();
@@ -4121,7 +4310,7 @@ function renderGrid() {
 const blueprintTiles=new Map();
 let blueprintLevel=-1;
 let blueprintTool='';
-const modernPlanIds=new Set(['engine-works','polymer-plant','toolroom','container-yard','cargo-ship']);
+const modernPlanIds=new Set(['engine-works','polymer-plant','toolroom','container-yard','cargo-ship','relay-bench-works','control-desk']);
 function getBlueprintParts(workshop,tool){
   const recipeByResult=new Map(workshop.recipes.map(recipe=>[recipe.result,recipe]));
   const parts=[];
@@ -4302,6 +4491,87 @@ function setupWorks(){
     factoryAction(()=>{factory.works.union.construction=value;});
   };
   byId('route-save').onclick=()=>factoryAction(()=>addRoute(readFreightForm()));
+}
+
+let controlsVisible=false;
+const ruleRows=new Map();
+let configuredLines='';
+function openControls(){
+  setFactoryView(false,false,false,true);
+  byId('control-title').scrollIntoView({block:'nearest'});
+}
+function controlMessage(text){
+  byId('control-status').textContent=text;
+}
+function renderControls(){
+  const available=own(factory,'control-desk');
+  byId('control-lock').hidden=available;
+  byId('control-content').hidden=!available;
+  if(!available) return;
+  const ids=[...jobByGood.values()].filter(job=>own(factory,job.plan)).map(job=>job.good);
+  const select=byId('control-good');
+  const key=ids.join(',');
+  if(key!==configuredLines){
+    const selected=select.value;
+    select.replaceChildren(...ids.map(good=>optionValue(good,plansById.get(jobByGood.get(good).plan).name+' · '+goods[good])));
+    if(ids.includes(selected)) select.value=selected;
+    configuredLines=key;
+  }
+  byId('control-target').max=warehouseLimit(factory);
+  const rules=Object.entries(factory.controls.rules);
+  for(const [good,{row}] of ruleRows){
+    if(!Object.hasOwn(factory.controls.rules,good)){row.remove();ruleRows.delete(good);}
+  }
+  for(const [good,target] of rules){
+    if(!ruleRows.has(good)){
+      const row=document.createElement('li');
+      const label=factoryElement('strong',null,goods[good]);
+      const detail=document.createElement('small');
+      const remove=factoryButton('Remove rule',()=>factoryAction(()=>{
+        delete factory.controls.rules[good];
+        controlMessage(goods[good]+' rule removed.');
+      }));
+      remove.setAttribute('aria-label','Remove rule for '+goods[good]);
+      row.append(label,detail,remove);
+      byId('control-rules').append(row);
+      ruleRows.set(good,{row,detail});
+    }
+    const job=electricalJob(factory,jobByGood.get(good));
+    const status=!enabled(factory,good)?'Manually paused':controlHolding(factory,job)?'Holding':'Allows production';
+    ruleRows.get(good).detail.textContent=stored(factory,good)+' / '+target+' in stock · '+status;
+  }
+  byId('control-empty').hidden=rules.length>0;
+  byId('control-stock').textContent=stored(factory,'controlRelay')+' Control Relays in stock';
+  byId('control-test').textContent=factory.controls.commissioned?'Commissioned':'Use a rule to hold an active production line.';
+  const button=byId('control-commission');
+  button.hidden=factory.controls.commissioned;
+  button.disabled=!canCommissionControls(factory);
+}
+function setupControlUI(){
+  byId('control-tab').onclick=openControls;
+  byId('control-link').onclick=openControls;
+  byId('control-production').onclick=()=>{
+    setFactoryView(true);
+    byId('modern-build-group').scrollIntoView({block:'start'});
+  };
+  byId('control-form').onsubmit=event=>{
+    event.preventDefault();
+    const good=byId('control-good').value;
+    const target=Number(byId('control-target').value);
+    factoryAction(()=>{
+      if(!setStockRule(factory,good,target)){
+        controlMessage('Check the stock limit and have two Control Relays ready for a new rule.');
+        return;
+      }
+      controlMessage(goods[good]+' stock limit set to '+target+'.');
+    });
+  };
+  byId('control-commission').onclick=()=>factoryAction(()=>{
+    if(commissionControls(factory)){
+      controlMessage('First Control Cycle complete.');
+      refresh();
+    }
+  });
 }
 
 prepareGuide();
